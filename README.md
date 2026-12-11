@@ -29,6 +29,16 @@ Das Projekt befindet sich in Iteration 0 (Projektstart). Es gibt noch keinen lau
 | frontend | React-Anwendung |
 | docs | Konzept, Diagramme, Planung und Definition of Done |
 
+## Dokumentation
+
+| Dokument | Inhalt |
+|---|---|
+| [docs/wireframes](docs/wireframes/README.md) | Wireframes aller Screens für Handy und Desktop |
+| [docs/projektstrukturplan.md](docs/projektstrukturplan.md) | Projektstrukturplan mit Arbeitspaketen und Zuordnung zu den Tickets |
+| [docs/risikoanalyse.md](docs/risikoanalyse.md) | Risiken mit Bewertung und Gegenmaßnahmen |
+| [docs/stakeholder.md](docs/stakeholder.md) | Stakeholder-Übersicht |
+| [docs/definition-of-done.md](docs/definition-of-done.md) | Kriterien, wann ein Ticket als erledigt gilt |
+
 ## Vorgehen
 
 Die Arbeit folgt einem Kanban-Vorgehen mit [GitHub Projects](https://github.com/users/theseppl/projects/1). Die Anforderungen liegen als Tickets vor und tragen eine Priorität (Muss, Soll, Kann). Wann ein Ticket als erledigt gilt, steht in [docs/definition-of-done.md](docs/definition-of-done.md).
