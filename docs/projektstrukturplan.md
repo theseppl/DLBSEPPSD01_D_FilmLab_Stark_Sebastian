@@ -56,6 +56,7 @@ flowchart LR
   A10 --> B10_4["10.4 Präsentation fertigstellen"]
   A10 --> B10_5["10.5 Reflexion"]
   A10 --> B10_6["10.6 Anwendungstest und Aufnahme in Bongo"]
+  A10 --> B10_7["10.7 Abnahme des Repositories mit Link auf der Titelfolie, ohne Zugangsdaten"]
 ```
 
 ## Arbeitspakete
@@ -63,7 +64,7 @@ flowchart LR
 | Nr | Arbeitspaket | Tickets | Iteration |
 |---|---|---|---|
 | **1** | **Projektmanagement** | | |
-| 1.1 | Repository und Board einrichten | N-05, N-06 | 0 |
+| 1.1 | Repository und Board einrichten | keine | 0 |
 | 1.2 | Projektstrukturplan, Risikoanalyse und Stakeholder-Übersicht | D-01, D-02, D-03 | 0 |
 | 1.3 | Definition of Done festlegen | D-04 | 0 |
 | 1.4 | Stunden und Fortschritt wöchentlich abgleichen | laufend | 0 bis 7 |
@@ -111,5 +112,6 @@ flowchart LR
 | 10.4 | Präsentation fertigstellen | D-10 | 7 |
 | 10.5 | Reflexion | D-11 | 7 |
 | 10.6 | Anwendungstest und Aufnahme in Bongo | D-12 | 7 |
+| 10.7 | Abnahme des Repositories mit Link auf der Titelfolie, ohne Zugangsdaten | N-05, N-06 | 7 |
 
-Die Zeilen mit der Iteration "laufend" begleiten das ganze Projekt. Die Arbeitspakete 8.3 und 8.4 sind Soll-Anforderungen und im Iterationsplan nicht eingeplant. Sie kommen nur dazu, wenn der Puffer reicht. Das Arbeitspaket 2.1 (Wireframes) war vor dem Projektstart abgeschlossen und hat deshalb kein Ticket.
+Die Zeilen mit der Iteration "laufend" begleiten das ganze Projekt. Die Arbeitspakete 8.3 und 8.4 sind Soll-Anforderungen und im Iterationsplan nicht eingeplant. Sie kommen nur dazu, wenn der Puffer reicht. Das Arbeitspaket 2.1 (Wireframes) war vor dem Projektstart abgeschlossen und hat deshalb kein Ticket. Das Arbeitspaket 1.1 (Repository und Board) hat kein eigenes Ticket, die Tickets N-05 und N-06 sind Abnahmekriterien und gehören zum Arbeitspaket 10.7.
