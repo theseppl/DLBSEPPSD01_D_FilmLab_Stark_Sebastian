@@ -31,7 +31,7 @@ Das Projekt befindet sich in Iteration 0 (Projektstart). Es gibt noch keinen lau
 
 ## Vorgehen
 
-Die Arbeit folgt einem Kanban-Vorgehen mit GitHub Projects. Die Anforderungen liegen als Tickets vor und tragen eine Priorität (Muss, Soll, Kann). Wann ein Ticket als erledigt gilt, steht in [docs/definition-of-done.md](docs/definition-of-done.md).
+Die Arbeit folgt einem Kanban-Vorgehen mit [GitHub Projects](https://github.com/users/theseppl/projects/1). Die Anforderungen liegen als Tickets vor und tragen eine Priorität (Muss, Soll, Kann). Wann ein Ticket als erledigt gilt, steht in [docs/definition-of-done.md](docs/definition-of-done.md).
 
 ## Hinweise
 
