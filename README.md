@@ -34,6 +34,7 @@ Das Projekt befindet sich in Iteration 0 (Projektstart). Es gibt noch keinen lau
 | Dokument | Inhalt |
 |---|---|
 | [docs/wireframes](docs/wireframes/README.md) | Wireframes aller Screens für Handy und Desktop |
+| [docs/diagramme](docs/diagramme/README.md) | C4-Diagramme für Kontext und Container mit den Architekturentscheidungen |
 | [docs/projektstrukturplan.md](docs/projektstrukturplan.md) | Projektstrukturplan mit Arbeitspaketen und Zuordnung zu den Tickets |
 | [docs/risikoanalyse.md](docs/risikoanalyse.md) | Risiken mit Bewertung und Gegenmaßnahmen |
 | [docs/stakeholder.md](docs/stakeholder.md) | Stakeholder-Übersicht |
