@@ -15,7 +15,7 @@ Der Filmentwickler nutzt FilmLab im Browser auf Handy oder Rechner und liefert e
 | Container | Technik | Aufgabe |
 |---|---|---|
 | Single-Page-Anwendung | React, TypeScript, Vite | Läuft im Browser des Geräts und enthält Oberfläche, Timer, Signale und den Ablaufzustand |
-| Spring-Boot-Anwendung | Java 21, Spring Boot 3, Docker auf Render | Stellt die REST-Schnittstelle und die Fachlogik bereit, liefert die gebaute Oberfläche aus und führt beim Start die Flyway-Migrationen aus |
+| Spring-Boot-Anwendung | Java 21, Spring Boot 4, Docker auf Render | Stellt die REST-Schnittstelle und die Fachlogik bereit, liefert die gebaute Oberfläche aus und führt beim Start die Flyway-Migrationen aus |
 | PostgreSQL-Datenbank | PostgreSQL bei Neon | Speichert Rezepte, Fachdaten und Protokolle |
 
 ## Entscheidungen

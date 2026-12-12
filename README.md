@@ -15,7 +15,7 @@ Das Projekt befindet sich in Iteration 0 (Projektstart). Es gibt noch keinen lau
 | Bereich | Umsetzung |
 |---|---|
 | Frontend | React, TypeScript, Vite, CSS Modules |
-| Backend | Spring Boot 3 mit Java 21, REST-Schnittstelle |
+| Backend | Spring Boot 4 mit Java 21, REST-Schnittstelle |
 | Datenbank | PostgreSQL (Neon), JPA, Flyway-Migrationen |
 | Tests | JUnit 5, Spring Boot Test, Vitest, React Testing Library, ein End-to-End-Test mit Playwright |
 | Build und Pipeline | Maven, Docker, GitHub Actions |
