@@ -2,16 +2,19 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
+	<!-- Elternprojekt von Spring Boot. Es legt die Versionen aller Bibliotheken fest, deshalb stehen sie unten nicht einzeln. -->
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>4.2.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
+	<!-- Kennzeichnung dieses Projekts. -->
 	<groupId>de.filmlab</groupId>
 	<artifactId>filmlab-backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>filmlab-backend</name>
+	<!-- Die folgenden leeren Angaben stammen vom Generator und haben keine Wirkung. -->
 	<description/>
 	<url/>
 	<licenses>
@@ -27,14 +30,17 @@
 		<url/>
 	</scm>
 	<properties>
+		<!-- Java 21 für Übersetzung und Betrieb. -->
 		<java.version>21</java.version>
 	</properties>
 	<dependencies>
+		<!-- Web Starter. Bringt Spring MVC für REST und den eingebetteten Webserver Tomcat mit. -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 
+		<!-- Testwerkzeuge für die Web-Schicht, zum Beispiel MockMvcTester. Nur beim Testen verfügbar. -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
@@ -44,6 +50,7 @@
 
 	<build>
 		<plugins>
+			<!-- Ermöglicht den Start mit spring-boot:run und baut später die lauffähige Jar-Datei. -->
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
