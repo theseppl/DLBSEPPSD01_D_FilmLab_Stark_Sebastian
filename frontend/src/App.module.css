@@ -1,0 +1,25 @@
+/* CSS Modules gelten nur für diese Komponente. Die Klassennamen kollidieren nicht mit anderen. */
+
+/* Zentrierter Inhaltsbereich der Startseite. */
+.page {
+  max-width: 40rem;
+  margin: 3rem auto;
+  padding: 0 1rem;
+}
+
+/* Kasten für die Statusmeldung. */
+.status {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #eeeeee;
+}
+
+/* Grün bei erreichbarem Backend. */
+.ok {
+  background: #dff3e3;
+}
+
+/* Rot bei Fehler. */
+.error {
+  background: #f8dcdc;
+}
