@@ -40,6 +40,32 @@
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 
+		<!-- JDBC Starter. Stellt die Verbindung zur Datenbank bereit (DataSource und JdbcTemplate). -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-jdbc</artifactId>
+		</dependency>
+
+		<!-- Flyway Starter. Führt beim Start die Datenbankmigrationen aus. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-flyway</artifactId>
+		</dependency>
+
+		<!-- Flyway braucht für PostgreSQL ein eigenes Modul. Es wird erst zur Laufzeit gebraucht. -->
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-database-postgresql</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+
+		<!-- Treiber, mit dem Java mit PostgreSQL spricht. Er wird erst zur Laufzeit gebraucht. -->
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+
 		<!-- Testwerkzeuge für die Web-Schicht, zum Beispiel MockMvcTester. Nur beim Testen verfügbar. -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
