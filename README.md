@@ -8,7 +8,7 @@ FilmLab begleitet Nutzerinnen und Nutzer bei der Filmentwicklung am Entwicklungs
 
 ## Status
 
-Das Projekt befindet sich in Iteration 1 (Gerüst). Backend und Frontend laufen lokal, die Startseite fragt den Health-Endpunkt des Backends ab. Datenbank, Pipeline und Betrieb auf Render folgen in dieser Iteration. Dieser Abschnitt wird mit jeder Iteration aktualisiert.
+Das Projekt befindet sich in Iteration 1 (Gerüst). Backend und Frontend laufen lokal, die Startseite fragt den Health-Endpunkt des Backends ab, und das Datenbankschema wird mit Flyway verwaltet. Pipeline und Betrieb auf Render folgen in dieser Iteration. Dieser Abschnitt wird mit jeder Iteration aktualisiert.
 
 ## Technik
 
@@ -31,7 +31,7 @@ Das Projekt befindet sich in Iteration 1 (Gerüst). Backend und Frontend laufen 
 
 ## Lokal starten
 
-Voraussetzungen sind Java 21 und Node.js. Das Backend lauscht auf Port 8080 und das Frontend auf http://localhost:5173. Der Entwicklungsserver des Frontends leitet Anfragen an `/api` an das Backend weiter, deshalb muss das Backend dafür laufen.
+Voraussetzungen sind Java 21, Node.js und PostgreSQL 18 mit den Datenbanken filmlab und filmlab_test (Einrichtung siehe [backend/README.md](backend/README.md)). Das Backend lauscht auf Port 8080 und das Frontend auf http://localhost:5173. Der Entwicklungsserver des Frontends leitet Anfragen an `/api` an das Backend weiter, deshalb muss das Backend dafür laufen.
 
 | Bereich | Start (im jeweiligen Ordner) | Tests |
 |---|---|---|
