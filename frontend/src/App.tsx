@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchHealth, type HealthResponse } from './api/health'
 import styles from './App.module.css'
+import Recipes from './Recipes'
 
 // Die Statusabfrage hat drei Zustände. Erst wird geladen, dann kommt Antwort oder Fehler.
 type BackendState =
@@ -40,6 +41,9 @@ function App() {
           </p>
         )}
       </section>
+
+      {/* Die Rezeptliste liegt in einer eigenen Komponente und lädt ihre Daten selbst. */}
+      <Recipes />
     </main>
   )
 }

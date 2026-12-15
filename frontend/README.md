@@ -17,11 +17,12 @@ Single Page Application mit React, TypeScript und Vite. Die Oberfläche läuft i
 | Pfad | Inhalt |
 |---|---|
 | src/main.tsx | Startpunkt, hängt die Anwendung in index.html ein |
-| src/App.tsx | Startseite mit Anzeige des Backend-Status |
-| src/api | Aufrufe der Backend-Schnittstelle |
+| src/App.tsx | Startseite mit Anzeige des Backend-Status und der Rezepte |
+| src/Recipes.tsx | Formular zum Anlegen eines Rezepts und Liste der gespeicherten Rezepte, neueste zuerst |
+| src/api | Aufrufe der Backend-Schnittstelle (health.ts für den Status, recipes.ts für die Rezepte) |
 | src/test | Gemeinsame Einrichtung der Tests |
 | vite.config.ts | Einstellungen für Vite und Vitest, dazu die Weiterleitung von /api an das Backend auf Port 8080 |
 
 ## Anbindung an das Backend
 
-Im Entwicklungsmodus leitet Vite Anfragen an /api an http://localhost:8080 weiter. Das Backend muss dafür laufen. Im Betrieb liefert das Backend später die gebaute Oberfläche aus, sodass beide unter derselben Adresse erreichbar sind.
+Im Entwicklungsmodus leitet Vite Anfragen an /api an http://localhost:8080 weiter. Das Backend muss dafür laufen. Für die Rezepte braucht es außerdem die Datenbank, die Einrichtung steht in [../backend/README.md](../backend/README.md). Die Oberfläche nutzt `GET /api/recipes` zum Laden und `POST /api/recipes` zum Speichern. Die Zeitangabe eines Rezepts kommt vom Server als UTC und wird im Browser in der Ortszeit angezeigt. Im Betrieb liefert das Backend später die gebaute Oberfläche aus, sodass beide unter derselben Adresse erreichbar sind.
