@@ -1,6 +1,6 @@
 # FilmLab Backend
 
-REST-Schnittstelle der Anwendung, gebaut mit Spring Boot 4 und Java 21. Das Backend enthält die Fachlogik und liefert später auch die gebaute Oberfläche des Frontends aus. Der aktuelle Stand bietet einen Statusendpunkt und eine angebundene Datenbank mit Flyway. Fachliche Schnittstellen folgen mit den nächsten Tickets.
+REST-Schnittstelle der Anwendung, gebaut mit Spring Boot 4 und Java 21. Das Backend enthält die Fachlogik und liefert später auch die gebaute Oberfläche des Frontends aus. Der aktuelle Stand bietet einen Statusendpunkt, eine angebundene Datenbank mit Flyway und eine erste Schnittstelle zum Speichern und Laden von Rezepten. Weitere fachliche Schnittstellen folgen mit den nächsten Tickets.
 
 ## Befehle
 
@@ -36,13 +36,22 @@ Die Verbindung kommt aus Umgebungsvariablen. Ohne gesetzte Variablen gilt die lo
 
 Der Aufbau der Datenbank steht in SQL-Dateien unter `src/main/resources/db/migration`. Flyway führt sie beim Start in der Reihenfolge ihrer Versionsnummer aus und merkt sich das in der Tabelle `flyway_schema_history`. Eine ausgeführte Datei wird nie geändert, Änderungen kommen als neue Datei mit der nächsten Versionsnummer.
 
+Im Code greift die Anwendung mit JPA (Hibernate und Spring Data JPA) auf die Tabellen zu. Jede Tabelle hat eine Entity-Klasse und ein Repository. Hibernate prüft beim Start nur, ob die Entity-Klassen zu den Tabellen passen (`ddl-auto=validate`). Angelegt und geändert werden die Tabellen allein von Flyway.
+
 ## Schnittstelle
 
 | Anfrage | Antwort |
 |---|---|
 | `GET /api/health` | `{"status":"ok","service":"filmlab-backend"}` |
+| `GET /api/recipes` | Liste aller Rezepte als JSON, das neueste zuerst |
+| `POST /api/recipes` mit `{"name":"..."}` | Status 201 und das angelegte Rezept mit `id` und `createdAt` |
 
-Der Endpunkt zeigt, dass die Anwendung läuft. Render kann ihn später als Health Check nutzen.
+Der Health-Endpunkt zeigt, dass die Anwendung läuft. Render kann ihn später als Health Check nutzen. Beim Anlegen eines Rezepts wird ein leerer Name oder ein Name mit mehr als 200 Zeichen mit Status 400 abgelehnt. Ausprobieren lässt sich die Schnittstelle bei laufendem Backend im Terminal.
+
+```
+curl -i -X POST http://localhost:8080/api/recipes -H "Content-Type: application/json" -d '{"name":"Tri-X in Rodinal 1+50"}'
+curl http://localhost:8080/api/recipes
+```
 
 ## Aufbau
 
@@ -51,6 +60,7 @@ Der Endpunkt zeigt, dass die Anwendung läuft. Render kann ihn später als Healt
 | pom.xml | Bauplan mit Abhängigkeiten, Java-Version und Maven-Plugins |
 | src/main/java/de/filmlab/FilmlabBackendApplication.java | Startpunkt der Anwendung |
 | src/main/java/de/filmlab/health/HealthController.java | Endpunkt GET /api/health |
+| src/main/java/de/filmlab/recipe | Rezepte mit Entity Recipe, RecipeRepository und RecipeController (GET und POST /api/recipes) |
 | src/main/resources/application.properties | Einstellungen der Anwendung, dazu die Verbindung zur Datenbank |
 | src/main/resources/db/migration | Flyway-Migrationen für den Aufbau der Datenbank |
 | src/test/java/de/filmlab | Tests des Backends |
@@ -64,6 +74,10 @@ Die Tests nutzen JUnit 5 und Spring Boot Test. Tests mit Datenbank laufen im Pro
 - HealthControllerTest prüft den Endpunkt mit einer simulierten Anfrage im Speicher. Dabei läuft kein echter Server.
 - FilmlabBackendApplicationTests prüft, dass die Anwendung startet.
 - FlywayMigrationTest prüft gegen die Testdatenbank, dass Flyway die Migrationen ausgeführt und die Tabelle recipe angelegt hat.
+- RecipeRepositoryTest prüft, dass ein gespeichertes Rezept aus der Datenbank wieder geladen werden kann.
+- RecipeControllerTest ist ein Integrationstest der Rezept-Schnittstelle. Er läuft mit der ganzen Anwendung und der Testdatenbank und prüft das Anlegen, die Liste und die Ablehnung ungültiger Namen.
+
+Tests, die Daten schreiben, laufen in einer Transaktion, die am Ende zurückgerollt wird. In der Testdatenbank bleiben deshalb keine Daten zurück.
 
 ## Zusammenspiel mit dem Frontend
 

@@ -40,10 +40,11 @@
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 
-		<!-- JDBC Starter. Stellt die Verbindung zur Datenbank bereit (DataSource und JdbcTemplate). -->
+		<!-- JPA Starter. Bringt Hibernate und Spring Data JPA mit, damit Java-Objekte in der Datenbank gespeichert werden können.
+			Darin steckt auch der JDBC Starter mit der Datenbankverbindung (DataSource und JdbcTemplate), deshalb ersetzt dieser Eintrag den bisherigen. -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-jdbc</artifactId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
 		</dependency>
 
 		<!-- Flyway Starter. Führt beim Start die Datenbankmigrationen aus. -->
