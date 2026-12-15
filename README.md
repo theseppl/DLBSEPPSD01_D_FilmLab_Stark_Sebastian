@@ -8,7 +8,7 @@ FilmLab begleitet Nutzerinnen und Nutzer bei der Filmentwicklung am Entwicklungs
 
 ## Status
 
-Das Projekt befindet sich in Iteration 1 (Gerüst). Backend und Frontend laufen lokal, die Startseite fragt den Health-Endpunkt des Backends ab, und das Datenbankschema wird mit Flyway verwaltet. Pipeline und Betrieb auf Render folgen in dieser Iteration. Dieser Abschnitt wird mit jeder Iteration aktualisiert.
+Das Projekt befindet sich in Iteration 1 (Gerüst). Backend und Frontend laufen lokal, die Startseite fragt den Health-Endpunkt des Backends ab, und das Datenbankschema wird mit Flyway verwaltet. Rezepte lassen sich über die Oberfläche anlegen und werden in der Datenbank gespeichert, sodass die Daten auf dem Server liegen und unabhängig vom Gerät dieselben sind. Pipeline und Betrieb auf Render folgen in dieser Iteration. Dieser Abschnitt wird mit jeder Iteration aktualisiert.
 
 ## Technik
 

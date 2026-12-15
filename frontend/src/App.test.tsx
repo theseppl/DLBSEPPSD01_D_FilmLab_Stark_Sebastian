@@ -9,13 +9,14 @@ describe('App', () => {
   })
 
   it('zeigt den Status an, wenn das Backend antwortet', async () => {
-    // Ersetzt fetch durch eine Attrappe, die eine gültige Antwort liefert.
+    // Ersetzt fetch durch eine Attrappe. Sie antwortet je nach Adresse mit Status oder Rezeptliste.
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
+      vi.fn(async (url: string) => ({
         ok: true,
-        json: async () => ({ status: 'ok', service: 'filmlab-backend' }),
-      }),
+        json: async () =>
+          url === '/api/health' ? { status: 'ok', service: 'filmlab-backend' } : [],
+      })),
     )
 
     render(<App />)
@@ -39,5 +40,22 @@ describe('App', () => {
     render(<App />)
 
     expect(await screen.findByText('Backend nicht erreichbar')).toBeInTheDocument()
+  })
+
+  it('zeigt auch die Rezeptliste an', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => ({
+        ok: true,
+        json: async () =>
+          url === '/api/health'
+            ? { status: 'ok', service: 'filmlab-backend' }
+            : [{ id: 1, name: 'Tri-X in Rodinal 1+50', createdAt: '2026-12-15T20:00:55Z' }],
+      })),
+    )
+
+    render(<App />)
+
+    expect(await screen.findByText('Tri-X in Rodinal 1+50')).toBeInTheDocument()
   })
 })
