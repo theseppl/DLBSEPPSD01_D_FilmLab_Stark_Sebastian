@@ -1,0 +1,11 @@
+# Diese Ordner und Dateien werden nicht an den Build geschickt. Das hält den Build klein und schnell.
+.git
+docs
+**/node_modules
+**/target
+**/dist
+**/.DS_Store
+
+# Zugangsdaten gehören nie in ein Image.
+.env
+.env.*
