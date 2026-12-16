@@ -8,7 +8,7 @@ FilmLab begleitet Nutzerinnen und Nutzer bei der Filmentwicklung am Entwicklungs
 
 ## Status
 
-Das Projekt befindet sich in Iteration 1 (Gerüst). Backend und Frontend laufen lokal, die Startseite fragt den Health-Endpunkt des Backends ab, und das Datenbankschema wird mit Flyway verwaltet. Rezepte lassen sich über die Oberfläche anlegen und werden in der Datenbank gespeichert, sodass die Daten auf dem Server liegen und unabhängig vom Gerät dieselben sind. Pipeline und Betrieb auf Render folgen in dieser Iteration. Dieser Abschnitt wird mit jeder Iteration aktualisiert.
+Das Projekt befindet sich in Iteration 1 (Gerüst). Backend und Frontend laufen lokal, die Startseite fragt den Health-Endpunkt des Backends ab, und das Datenbankschema wird mit Flyway verwaltet. Rezepte lassen sich über die Oberfläche anlegen und werden in der Datenbank gespeichert, sodass die Daten auf dem Server liegen und unabhängig vom Gerät dieselben sind. Ein Dockerfile baut Oberfläche und Backend zu einem Image, das lokal bereits läuft. Pipeline und Betrieb auf Render folgen in dieser Iteration. Dieser Abschnitt wird mit jeder Iteration aktualisiert.
 
 ## Technik
 
@@ -37,6 +37,19 @@ Voraussetzungen sind Java 21, Node.js und PostgreSQL 18 mit den Datenbanken film
 |---|---|---|
 | Backend (Ordner backend) | `./mvnw spring-boot:run` | `./mvnw test` |
 | Frontend (Ordner frontend) | `npm install` einmalig, dann `npm run dev` | `npm test` |
+
+## Als Container starten
+
+Das Dockerfile im Hauptordner baut Oberfläche und Backend zu einem Image. Der Bau läuft in drei Stufen. Stufe 1 baut die Oberfläche mit Node. Stufe 2 baut das Backend mit Maven und legt die Oberfläche in den Ordner static. Stufe 3 enthält nur Java 21 und die JAR-Datei. Spring Boot liefert dann Oberfläche und Schnittstelle unter einer Adresse aus. Die Tests laufen nicht beim Bau des Images, weil sie eine Datenbank brauchen. Sie laufen in der Pipeline.
+
+Die Datenbank gehört nicht ins Image. Ihr Zugang kommt beim Start über die Umgebungsvariablen DATABASE_URL, DATABASE_USER und DATABASE_PASSWORD. Voraussetzung ist ein laufendes Docker Desktop.
+
+```
+docker build -t filmlab .
+docker run --rm -p 8080:8080 -e DATABASE_URL=jdbc:postgresql://host.docker.internal:5432/filmlab -e DATABASE_USER=$(whoami) filmlab
+```
+
+Danach ist die Anwendung unter http://localhost:8080 erreichbar. Der Name host.docker.internal steht im Container für den Rechner, auf dem PostgreSQL läuft. Die lokale Datenbankrolle heißt wie der Benutzer des Rechners, deshalb setzt `$(whoami)` den Benutzernamen. Ein lokal gestartetes Backend ist vorher zu beenden, weil es denselben Port 8080 belegt.
 
 ## Dokumentation
 
