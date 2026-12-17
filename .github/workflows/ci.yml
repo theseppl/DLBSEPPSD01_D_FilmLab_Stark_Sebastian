@@ -1,0 +1,58 @@
+# Pipeline für FilmLab. GitHub führt sie automatisch aus und zeigt das Ergebnis im Pull Request an.
+# Sie prüft bei jeder Änderung, ob der Code die Prüfungen besteht und sich bauen lässt.
+name: CI
+
+# Wann die Pipeline startet.
+# Bei jedem Pull Request nach main und bei jedem Push auf main, also auch nach dem Merge.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Die Pipeline darf den Code nur lesen. Mehr Rechte braucht sie nicht.
+permissions:
+  contents: read
+
+jobs:
+  # Dieser Job prüft die React-Oberfläche.
+  # Er läuft auf einem frischen Linux-Rechner von GitHub, auf dem anfangs nichts von uns installiert ist.
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    # Bricht den Job ab, falls er hängt, damit keine Laufzeit verbraucht wird.
+    timeout-minutes: 10
+    # Alle Schritte mit run starten im Ordner frontend.
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      # Holt den Code des Repositorys auf den Rechner.
+      - name: Code holen
+        uses: actions/checkout@v6
+
+      # Installiert Node.js in der Version, die auch das Dockerfile nutzt.
+      # Der Cache hebt die geladenen Pakete auf, damit spätere Läufe schneller sind.
+      - name: Node.js einrichten
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # Installiert genau die Versionen aus package-lock.json.
+      # Weicht die Datei von package.json ab, bricht der Schritt mit einem Fehler ab.
+      - name: Pakete installieren
+        run: npm ci
+
+      # Prüft den Quelltext mit Oxlint, ohne ihn auszuführen.
+      - name: Lint
+        run: npm run lint
+
+      # Führt die Tests mit Vitest aus.
+      - name: Tests
+        run: npm test
+
+      # Prüft die Typen mit TypeScript und baut die Oberfläche.
+      - name: Build
+        run: npm run build
