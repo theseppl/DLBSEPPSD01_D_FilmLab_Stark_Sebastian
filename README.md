@@ -8,7 +8,7 @@ FilmLab begleitet Nutzerinnen und Nutzer bei der Filmentwicklung am Entwicklungs
 
 ## Status
 
-Das Projekt befindet sich in Iteration 1 (Gerüst). Backend und Frontend laufen lokal, die Startseite fragt den Health-Endpunkt des Backends ab, und das Datenbankschema wird mit Flyway verwaltet. Rezepte lassen sich über die Oberfläche anlegen und werden in der Datenbank gespeichert, sodass die Daten auf dem Server liegen und unabhängig vom Gerät dieselben sind. Ein Dockerfile baut Oberfläche und Backend zu einem Image, das lokal bereits läuft. Eine Pipeline mit GitHub Actions prüft das Frontend bei jedem Pull Request. Die Prüfung des Backends und der Betrieb auf Render folgen in dieser Iteration. Dieser Abschnitt wird mit jeder Iteration aktualisiert.
+Das Projekt befindet sich in Iteration 1 (Gerüst). Backend und Frontend laufen lokal, die Startseite fragt den Health-Endpunkt des Backends ab, und das Datenbankschema wird mit Flyway verwaltet. Rezepte lassen sich über die Oberfläche anlegen und werden in der Datenbank gespeichert, sodass die Daten auf dem Server liegen und unabhängig vom Gerät dieselben sind. Ein Dockerfile baut Oberfläche und Backend zu einem Image, das lokal bereits läuft. Eine Pipeline mit GitHub Actions prüft Frontend und Backend bei jedem Pull Request. Der Betrieb auf Render folgt in dieser Iteration. Dieser Abschnitt wird mit jeder Iteration aktualisiert.
 
 ## Technik
 
@@ -53,7 +53,7 @@ Danach ist die Anwendung unter http://localhost:8080 erreichbar. Der Name host.d
 
 ## Pipeline
 
-Die Pipeline liegt in `.github/workflows/ci.yml` und läuft mit GitHub Actions bei jedem Pull Request nach `main` und bei jedem Push auf `main`. Der Job Frontend startet auf einem frischen Linux-Rechner mit Node.js 26, der Version des Dockerfiles. Er prüft, ob sich die Pakete installieren lassen (`npm ci`), der Quelltext die Lint-Prüfung besteht (`npm run lint`), die Tests grün sind (`npm test`) und sich die Oberfläche bauen lässt (`npm run build`). Das Ergebnis erscheint als Haken oder Kreuz im Pull Request. Der Job für das Backend folgt in einem weiteren Schritt.
+Die Pipeline liegt in `.github/workflows/ci.yml` und läuft mit GitHub Actions bei jedem Pull Request nach `main` und bei jedem Push auf `main`. Der Job Frontend startet auf einem frischen Linux-Rechner mit Node.js 26, der Version des Dockerfiles. Er prüft, ob sich die Pakete installieren lassen (`npm ci`), der Quelltext die Lint-Prüfung besteht (`npm run lint`), die Tests grün sind (`npm test`) und sich die Oberfläche bauen lässt (`npm run build`). Das Ergebnis erscheint als Haken oder Kreuz im Pull Request. Der Job Backend läuft gleichzeitig. Neben dem Job startet GitHub einen PostgreSQL-18-Container mit der leeren Datenbank filmlab_test, und der Job baut das Backend mit Java 21 und führt dabei alle Backend-Tests aus (`./mvnw package`). Der Datenbank-Container braucht kein Passwort, weil er nur innerhalb des Jobs erreichbar ist und danach verschwindet.
 
 ## Dokumentation
 

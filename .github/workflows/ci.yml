@@ -1,5 +1,6 @@
 # Pipeline für FilmLab. GitHub führt sie automatisch aus und zeigt das Ergebnis im Pull Request an.
 # Sie prüft bei jeder Änderung, ob der Code die Prüfungen besteht und sich bauen lässt.
+# Sie besteht aus zwei Jobs, einer für die Oberfläche und einer für das Backend. Beide laufen gleichzeitig.
 name: CI
 
 # Wann die Pipeline startet.
@@ -56,3 +57,57 @@ jobs:
       # Prüft die Typen mit TypeScript und baut die Oberfläche.
       - name: Build
         run: npm run build
+
+  # Dieser Job prüft das Backend.
+  # Die Tests brauchen eine PostgreSQL-Datenbank. Deshalb startet GitHub neben dem Job einen eigenen Datenbank-Container.
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Alle Schritte mit run starten im Ordner backend.
+    defaults:
+      run:
+        working-directory: backend
+    # Zusätzliche Container, die neben dem Job laufen und nach dem Job wieder verschwinden.
+    services:
+      postgres:
+        # Dieselbe Hauptversion wie lokal und bei Neon.
+        image: postgres:18
+        env:
+          # Beim ersten Start legt das Image diese leere Datenbank an. Sie ersetzt die lokale Datenbank filmlab_test.
+          POSTGRES_DB: filmlab_test
+          # Der Container ist nur innerhalb dieses Jobs erreichbar. Er braucht deshalb kein Passwort, wie die lokale Datenbank.
+          # So steht auch hier kein Passwort im Repository.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        # Macht die Datenbank für die Schritte des Jobs unter localhost und Port 5432 erreichbar.
+        ports:
+          - 5432:5432
+        # Der Job wartet mit seinen Schritten, bis die Datenbank bereit ist.
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      # Holt den Code des Repositorys auf den Rechner.
+      - name: Code holen
+        uses: actions/checkout@v6
+
+      # Installiert Java 21 von Eclipse Temurin, wie im Dockerfile.
+      # Der Cache hebt die Maven-Bibliotheken auf. GitHub erkennt sie an der Datei pom.xml.
+      - name: Java einrichten
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      # Baut das Backend und führt dabei alle Tests aus. Die JAR-Datei entsteht nur, wenn alle Tests bestehen.
+      # Der Maven Wrapper lädt Maven dabei selbst.
+      # Die Variablen sagen den Tests, wo die Testdatenbank liegt.
+      # Die zwei Optionen kürzen die Ausgabe, damit das Protokoll lesbar bleibt.
+      - name: Bauen und testen
+        run: ./mvnw --batch-mode --no-transfer-progress package
+        env:
+          DATABASE_USER: postgres
+          TEST_DATABASE_URL: jdbc:postgresql://localhost:5432/filmlab_test
