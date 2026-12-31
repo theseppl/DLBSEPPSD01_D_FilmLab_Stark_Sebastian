@@ -8,7 +8,7 @@ FilmLab begleitet Nutzerinnen und Nutzer bei der Filmentwicklung am Entwicklungs
 
 ## Status
 
-Das Projekt befindet sich in Iteration 1 (Gerüst). Backend und Frontend laufen lokal, die Startseite fragt den Health-Endpunkt des Backends ab, und das Datenbankschema wird mit Flyway verwaltet. Rezepte lassen sich über die Oberfläche anlegen und werden in der Datenbank gespeichert, sodass die Daten auf dem Server liegen und unabhängig vom Gerät dieselben sind. Ein Dockerfile baut Oberfläche und Backend zu einem Image, das lokal bereits läuft. Eine Pipeline mit GitHub Actions prüft Frontend und Backend bei jedem Pull Request. Der Betrieb auf Render folgt in dieser Iteration. Dieser Abschnitt wird mit jeder Iteration aktualisiert.
+Das Projekt befindet sich in Iteration 1 (Gerüst). Backend und Frontend laufen lokal, die Startseite fragt den Health-Endpunkt des Backends ab, und das Datenbankschema wird mit Flyway verwaltet. Rezepte lassen sich über die Oberfläche anlegen und werden in der Datenbank gespeichert, sodass die Daten auf dem Server liegen und unabhängig vom Gerät dieselben sind. Ein Dockerfile baut Oberfläche und Backend zu einem Image. Eine Pipeline mit GitHub Actions prüft Frontend und Backend bei jedem Pull Request. Die Anwendung läuft bei Render mit der Datenbank bei Neon und ist über HTTPS erreichbar. Dieser Abschnitt wird mit jeder Iteration aktualisiert.
 
 ## Technik
 
@@ -19,7 +19,7 @@ Das Projekt befindet sich in Iteration 1 (Gerüst). Backend und Frontend laufen 
 | Datenbank | PostgreSQL (Neon), JPA, Flyway-Migrationen |
 | Tests | JUnit 5, Spring Boot Test, Vitest, React Testing Library, ein End-to-End-Test mit Playwright |
 | Build und Pipeline | Maven, Docker, GitHub Actions |
-| Betrieb | Render |
+| Betrieb | Render (Web Service mit Docker, Region Frankfurt) |
 
 ## Aufbau des Repositorys
 
@@ -54,6 +54,41 @@ Danach ist die Anwendung unter http://localhost:8080 erreichbar. Der Name host.d
 ## Pipeline
 
 Die Pipeline liegt in `.github/workflows/ci.yml` und läuft mit GitHub Actions bei jedem Pull Request nach `main` und bei jedem Push auf `main`. Der Job Frontend startet auf einem frischen Linux-Rechner mit Node.js 26, der Version des Dockerfiles. Er prüft, ob sich die Pakete installieren lassen (`npm ci`), der Quelltext die Lint-Prüfung besteht (`npm run lint`), die Tests grün sind (`npm test`) und sich die Oberfläche bauen lässt (`npm run build`). Das Ergebnis erscheint als Haken oder Kreuz im Pull Request. Der Job Backend läuft gleichzeitig. Neben dem Job startet GitHub einen PostgreSQL-18-Container mit der leeren Datenbank filmlab_test, und der Job baut das Backend mit Java 21 und führt dabei alle Backend-Tests aus (`./mvnw package`). Der Datenbank-Container braucht kein Passwort, weil er nur innerhalb des Jobs erreichbar ist und danach verschwindet.
+
+## Betrieb
+
+FilmLab läuft auf zwei Diensten. Render betreibt die Anwendung als Web Service, Neon betreibt die Datenbank. Beide liegen in der Region Frankfurt und nutzen den kostenlosen Tarif. Render stellt die Seite über HTTPS bereit. Die öffentliche Adresse steht bewusst nicht in diesem Repository, weil die Anwendung noch keine Anmeldung hat und jeder mit der Adresse Rezepte anlegen könnte.
+
+| Dienst | Aufgabe | Einstellungen |
+|---|---|---|
+| Render | Baut das Image aus dem Dockerfile und führt es aus | Web Service mit Docker, Branch main, Region Frankfurt, Tarif Free, Health Check Path `/api/health` |
+| Neon | Betreibt die PostgreSQL-Datenbank | Projekt filmlab, PostgreSQL 18, Region Frankfurt, Datenbank neondb, direkte Verbindung ohne Connection Pooling |
+
+### Veröffentlichung
+
+Änderungen gelangen nur über einen Pull Request nach `main` in den Betrieb. Nach dem Merge läuft die Pipeline auch auf `main`. Render nutzt für das Auto-Deploy die Einstellung After CI Checks Pass und startet einen neuen Deploy erst, wenn alle Checks aus GitHub Actions bestanden sind. Schlägt ein Check fehl, findet kein Deploy statt. Render baut das Image selbst aus dem Dockerfile im Repository. Beim Start der Anwendung legt Flyway fehlende Tabellen an und führt neue Migrationen in der Neon-Datenbank aus.
+
+### Umgebungsvariablen
+
+Die Anwendung liest ihre Konfiguration aus Umgebungsvariablen. Die Werte sind bei Render gesetzt und stehen nicht im Repository.
+
+| Variable | Bedeutung |
+|---|---|
+| `PORT` | Teilt Render mit, auf welchem Port die Anwendung lauscht. Render erwartet sonst Port 10000, Spring Boot nutzt standardmäßig 8080. |
+| `JAVA_TOOL_OPTIONS` | Begrenzt den Java-Heap mit `-XX:MaxRAMPercentage=50` auf die Hälfte des Speichers, weil der Free-Tarif nur 512 MB RAM bietet. |
+| `DATABASE_URL` | JDBC-Adresse der Neon-Datenbank in der Form `jdbc:postgresql://HOST/DATENBANK?sslmode=require`, ohne Benutzer und Passwort. |
+| `DATABASE_USER` | Datenbankrolle bei Neon. |
+| `DATABASE_PASSWORD` | Passwort dieser Rolle. |
+
+### Einrichtung
+
+Bei Neon wird ein Projekt in der Region AWS Europe Central 1 (Frankfurt) mit PostgreSQL 18 angelegt. Die Region lässt sich danach nicht mehr ändern. Im Dialog Connect wird Connection Pooling ausgeschaltet, weil Flyway eine direkte Verbindung braucht. Dort stehen auch Host, Datenbankname, Rolle und Passwort.
+
+Bei Render wird ein neuer Web Service aus dem GitHub-Repository angelegt, mit der Sprache Docker, dem Branch main, der Region Frankfurt und dem Tarif Free. Danach werden die fünf Variablen eingetragen. Der Health Check Path ist `/api/health` und das Auto-Deploy steht auf After CI Checks Pass.
+
+### Eigenschaften des kostenlosen Tarifs
+
+Render fährt die Anwendung nach 15 Minuten ohne Anfrage herunter. Der erste Aufruf danach dauerte nach zwei Wochen Pause etwa anderthalb Minuten, weil Java mit 0,1 CPU erst starten muss. Neon legt die Datenbank bei Inaktivität schlafen und weckt sie beim nächsten Zugriff automatisch. Die Daten bleiben dabei erhalten, denn sie liegen dauerhaft in der Datenbank. Das Dateisystem des Containers wird bei jedem Neustart geleert, deshalb speichert die Anwendung keine Daten im Dateisystem.
 
 ## Dokumentation
 
