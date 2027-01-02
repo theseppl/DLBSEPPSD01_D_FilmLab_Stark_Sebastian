@@ -137,6 +137,11 @@ function Recipes() {
             : `Weitere Rezepte (${visible.length - PREVIEW_COUNT})`}
         </button>
       )}
+      {list.kind === 'ok' && (
+        <Link to="/rezepte/neu" className={styles.add}>
+          + Neues Rezept anlegen
+        </Link>
+      )}
     </section>
   )
 }

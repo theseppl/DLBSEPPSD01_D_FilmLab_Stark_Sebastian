@@ -59,3 +59,66 @@ export async function fetchRecipe(id: string): Promise<RecipeDetail | null> {
   }
   return response.json()
 }
+
+// Ein Eintrag einer Auswahlliste. id geht an das Backend, label ist der sichtbare Text.
+export type Choice = {
+  id: string
+  label: string
+}
+
+export type RecipeOptions = {
+  films: Choice[]
+  developers: Choice[]
+  agitationSchemes: Choice[]
+  fixers: Choice[]
+}
+
+// Holt den Inhalt der Auswahllisten für das Formular.
+export async function fetchRecipeOptions(): Promise<RecipeOptions> {
+  const response = await fetch('/api/recipes/options')
+  if (!response.ok) {
+    throw new Error(`Backend antwortet mit Status ${response.status}`)
+  }
+  return response.json()
+}
+
+// Eingaben des Formulars. Alle Werte gehen als Text an das Backend, dort werden sie geprüft.
+export type RecipeInput = {
+  filmId: string
+  developerId: string
+  dilution: string
+  time: string
+  temperatureFactor: string
+  agitationSchemeId: string
+  fixerId: string
+  fixerDilution: string
+  fixTime: string
+}
+
+// Meldungen des Backends je Feld. Fehlt ein Feld, ist es in Ordnung.
+export type InputErrors = Partial<Record<keyof RecipeInput, string>>
+
+// Ergebnis des Speicherns. Entweder gibt es die Nummer des neuen Rezepts oder Meldungen zu den Eingaben.
+export type SaveResult =
+  | { kind: 'saved'; id: number }
+  | { kind: 'invalid'; errors: InputErrors }
+
+// Legt ein Rezept an. Status 400 heißt, Eingaben sind fehlerhaft. Bei anderen Fehlern wird ein Fehler geworfen.
+export async function createRecipe(input: RecipeInput): Promise<SaveResult> {
+  const response = await fetch('/api/recipes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  if (response.status === 400) {
+    const body: { errors?: InputErrors } = await response.json()
+    if (body.errors) {
+      return { kind: 'invalid', errors: body.errors }
+    }
+  }
+  if (!response.ok) {
+    throw new Error(`Backend antwortet mit Status ${response.status}`)
+  }
+  const body: { id: number } = await response.json()
+  return { kind: 'saved', id: body.id }
+}
