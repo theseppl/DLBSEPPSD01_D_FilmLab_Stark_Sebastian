@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { RecipeSummary } from './api/recipes'
 import Recipes from './Recipes'
@@ -83,6 +83,49 @@ describe('Recipes', () => {
 
     const card = await findCard('Kodak TRI-X 400 D-76, EI 1600')
     expect(card.getByText('keine Zeit angegeben')).toBeInTheDocument()
+  })
+
+  it('schränkt die Liste beim Suchen ein', async () => {
+    serveRecipes([ownRecipe, pushRecipe])
+    render(<Recipes />)
+    await findCard('Kodak TRI-X 400 Adonal 1+25')
+
+    fireEvent.change(screen.getByLabelText('Suche'), { target: { value: 'd76' } })
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    expect(
+      screen.getByRole('heading', { name: 'Kodak TRI-X 400 D-76, EI 1600' }),
+    ).toBeInTheDocument()
+  })
+
+  it('filtert nach Herkunft und markiert den gewählten Knopf', async () => {
+    serveRecipes([ownRecipe, pushRecipe])
+    render(<Recipes />)
+    await findCard('Kodak TRI-X 400 Adonal 1+25')
+    const ownButton = screen.getByRole('button', { name: 'Eigene' })
+
+    fireEvent.click(ownButton)
+
+    expect(ownButton).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    expect(
+      screen.getByRole('heading', { name: 'Kodak TRI-X 400 Adonal 1+25' }),
+    ).toBeInTheDocument()
+
+    // Mit "Alle" erscheinen wieder beide Rezepte.
+    fireEvent.click(screen.getByRole('button', { name: 'Alle' }))
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('zeigt einen Hinweis, wenn die Suche nichts findet', async () => {
+    serveRecipes([ownRecipe])
+    render(<Recipes />)
+    await findCard('Kodak TRI-X 400 Adonal 1+25')
+
+    fireEvent.change(screen.getByLabelText('Suche'), { target: { value: 'delta' } })
+
+    expect(screen.getByText('Keine Rezepte gefunden')).toBeInTheDocument()
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
   })
 
   it('zeigt einen Hinweis, wenn es noch keine Rezepte gibt', async () => {

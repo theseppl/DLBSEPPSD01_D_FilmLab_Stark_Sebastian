@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchRecipes, type RecipeSummary } from './api/recipes'
+import { filterRecipes, type OriginFilter } from './filterRecipes'
 import styles from './Recipes.module.css'
 
 // Die Liste hat drei Zustände. Erst wird geladen, dann kommen die Rezepte oder ein Fehler.
@@ -7,6 +8,13 @@ type ListState =
   | { kind: 'loading' }
   | { kind: 'ok'; recipes: RecipeSummary[] }
   | { kind: 'error' }
+
+// Die drei Filterknöpfe in der Reihenfolge des Wireframes.
+const ORIGIN_FILTERS: { value: OriginFilter; label: string }[] = [
+  { value: 'all', label: 'Alle' },
+  { value: 'own', label: 'Eigene' },
+  { value: 'manufacturer', label: 'Hersteller' },
+]
 
 // Macht aus Sekunden die übliche Schreibweise, zum Beispiel 405 zu "6:45 min".
 function formatTime(seconds: number): string {
@@ -24,6 +32,9 @@ function cardTitle(recipe: RecipeSummary): string {
 
 function Recipes() {
   const [list, setList] = useState<ListState>({ kind: 'loading' })
+  // Suchtext und gewählte Herkunft.
+  const [search, setSearch] = useState('')
+  const [origin, setOrigin] = useState<OriginFilter>('all')
 
   // Beim ersten Anzeigen der Seite wird die Liste geladen.
   useEffect(() => {
@@ -31,6 +42,11 @@ function Recipes() {
       .then((recipes) => setList({ kind: 'ok', recipes }))
       .catch(() => setList({ kind: 'error' }))
   }, [])
+
+  // Die sichtbaren Rezepte werden bei jedem Zeichnen aus Liste, Suchtext und Filter berechnet.
+  // Sie brauchen deshalb keinen eigenen Zustand.
+  const visible =
+    list.kind === 'ok' ? filterRecipes(list.recipes, search, origin) : []
 
   return (
     <section aria-label="Rezepte" className={styles.recipes}>
@@ -44,9 +60,38 @@ function Recipes() {
         <p>Noch keine Rezepte vorhanden</p>
       )}
       {list.kind === 'ok' && list.recipes.length > 0 && (
+        <>
+          <label className={styles.search}>
+            Suche
+            <input
+              type="search"
+              placeholder="Film oder Entwickler"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </label>
+
+          {/* aria-pressed sagt auch Vorleseprogrammen, welcher Knopf gewählt ist. */}
+          <div className={styles.filters} role="group" aria-label="Herkunft">
+            {ORIGIN_FILTERS.map((filter) => (
+              <button
+                key={filter.value}
+                type="button"
+                aria-pressed={origin === filter.value}
+                onClick={() => setOrigin(filter.value)}
+              >
+                {filter.label}
+              </button>
+            ))}
+          </div>
+
+          {visible.length === 0 && <p>Keine Rezepte gefunden</p>}
+        </>
+      )}
+      {visible.length > 0 && (
         <ul className={styles.list}>
           {/* Der key hilft React, die Einträge beim Neuzeichnen wiederzuerkennen. */}
-          {list.recipes.map((recipe) => (
+          {visible.map((recipe) => (
             <li key={recipe.id} className={styles.card}>
               <h3 className={styles.title}>{cardTitle(recipe)}</h3>
               <p className={styles.values}>
