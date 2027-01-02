@@ -21,7 +21,7 @@ Single Page Application mit React, TypeScript und Vite. Die Oberfläche läuft i
 | src/BottomNav.tsx | Fußleiste mit den Bereichen Rezepte und Protokoll |
 | src/ProtocolView.tsx | Platzhalter für die Protokolle |
 | src/Recipes.tsx | Liste der Rezepte mit Film, Entwickler, Temperatur, Zeit und Herkunft, dazu Suchfeld, Filterknöpfe und Knopf zum Aufklappen der ganzen Liste |
-| src/RecipeDetailView.tsx | Detailansicht eines Rezepts nach Wireframe 2 |
+| src/RecipeDetailView.tsx | Detailansicht eines Rezepts nach Wireframe 2, bei eigenen Rezepten mit Löschen nach Sicherheitsfrage |
 | src/RecipeForm.tsx | Formular zum Anlegen eines Rezepts nach Wireframe 2b, zeigt die Meldungen des Backends am jeweiligen Feld |
 | src/formatTime.ts | Schreibweise der Zeiten in Minuten und Sekunden |
 | src/filterRecipes.ts | Regeln für Suche und Filter als eigene Funktion, mit Unit-Tests in filterRecipes.test.ts |
@@ -35,4 +35,4 @@ Die Oberfläche nutzt React Router mit dem HashRouter. Die Ansicht steht hinter 
 
 ## Anbindung an das Backend
 
-Im Entwicklungsmodus leitet Vite Anfragen an /api an http://localhost:8080 weiter. Das Backend muss dafür laufen. Für die Rezepte braucht es außerdem die Datenbank, die Einrichtung steht in [../backend/README.md](../backend/README.md). Die Oberfläche nutzt `GET /api/recipes` für die Liste und `GET /api/recipes/{id}` für die Detailansicht. Das Formular holt seine Auswahllisten über `GET /api/recipes/options` und speichert mit `POST /api/recipes`. Die Eingaben prüft allein das Backend, damit die Regeln an einer Stelle stehen. Reihenfolge und Herkunft der Rezepte bestimmt das Backend. Suche und Filter arbeiten im Browser auf der geladenen Liste, dafür ist keine weitere Anfrage nötig. Die Entwicklungszeit kommt in Sekunden an und wird im Browser als Minuten und Sekunden angezeigt. Im Betrieb liefert das Backend die gebaute Oberfläche aus, sodass beide unter derselben Adresse erreichbar sind.
+Im Entwicklungsmodus leitet Vite Anfragen an /api an http://localhost:8080 weiter. Das Backend muss dafür laufen. Für die Rezepte braucht es außerdem die Datenbank, die Einrichtung steht in [../backend/README.md](../backend/README.md). Die Oberfläche nutzt `GET /api/recipes` für die Liste und `GET /api/recipes/{id}` für die Detailansicht. Das Formular holt seine Auswahllisten über `GET /api/recipes/options` und speichert mit `POST /api/recipes`. Gelöscht wird mit `DELETE /api/recipes/{id}`. Die Eingaben prüft allein das Backend, damit die Regeln an einer Stelle stehen. Reihenfolge und Herkunft der Rezepte bestimmt das Backend. Suche und Filter arbeiten im Browser auf der geladenen Liste, dafür ist keine weitere Anfrage nötig. Die Entwicklungszeit kommt in Sekunden an und wird im Browser als Minuten und Sekunden angezeigt. Im Betrieb liefert das Backend die gebaute Oberfläche aus, sodass beide unter derselben Adresse erreichbar sind.

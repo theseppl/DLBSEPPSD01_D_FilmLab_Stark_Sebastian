@@ -6,6 +6,7 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,6 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
  * GET /api/recipes/{id} liefert ein Rezept mit allen Werten für die Detailansicht.
  * GET /api/recipes/options liefert die Auswahllisten des Formulars.
  * POST /api/recipes legt ein eigenes Rezept an.
+ * DELETE /api/recipes/{id} löscht ein eigenes Rezept.
  */
 // RestController heißt, die Klasse beantwortet Web-Anfragen und liefert die Rückgabe als JSON.
 // RequestMapping legt den gemeinsamen Anfang aller Adressen dieser Klasse fest.
@@ -76,6 +78,17 @@ public class RecipeController {
 	public RecipeDetail detail(@PathVariable Long id) {
 		return service.findDetail(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+	}
+
+	// Antwortet mit 204 (gelöscht), 404 (gibt es nicht) oder 403 (Herstellerrezept, nicht erlaubt).
+	// Der switch muss alle Ergebnisse behandeln, sonst übersetzt Java die Klasse nicht.
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> delete(@PathVariable Long id) {
+		return switch (service.delete(id)) {
+			case DELETED -> ResponseEntity.noContent().build();
+			case NOT_FOUND -> ResponseEntity.notFound().build();
+			case PROTECTED -> ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+		};
 	}
 
 	public record CreatedRecipe(Long id) {

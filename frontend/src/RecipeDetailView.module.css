@@ -55,6 +55,43 @@
   font-size: 0.8rem;
 }
 
+/* Löschen steht mit Abstand unter den Werten und ist bewusst zurückhaltend gestaltet. */
+.delete,
+.confirm button {
+  padding: 0.9rem;
+  font: inherit;
+  color: #222222;
+  background: #ffffff;
+  border: 1px solid #bbbbbb;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.delete {
+  width: 100%;
+  margin-top: 1.5rem;
+  color: #b3261e;
+}
+
+/* Sicherheitsfrage mit zwei gleich breiten Knöpfen. */
+.confirm {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.confirm p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.confirm .confirmDelete {
+  color: #ffffff;
+  background: #b3261e;
+  border-color: #b3261e;
+}
+
 .error {
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;

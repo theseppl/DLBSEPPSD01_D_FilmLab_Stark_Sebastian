@@ -16,8 +16,9 @@ function App() {
   // Merkt sich, wie weit die Liste beim Antippen nach unten gescrollt war.
   // useRef hält den Wert, ohne dass eine Änderung neu zeichnet.
   const listScroll = useRef(0)
-  // Steigt nach jedem gespeicherten Rezept. Ein neuer key lässt React die Liste neu aufbauen und laden.
+  // Steigt nach jedem gespeicherten oder gelöschten Rezept. Ein neuer key lässt React die Liste neu aufbauen und laden.
   const [listVersion, setListVersion] = useState(0)
+  const reloadList = () => setListVersion(listVersion + 1)
 
   // Andere Ansichten beginnen oben. Zurück in der Liste steht man wieder an derselben Stelle.
   useLayoutEffect(() => {
@@ -44,9 +45,9 @@ function App() {
           {/* Die feste Adresse /rezepte/neu hat Vorrang vor dem Muster mit :id. */}
           <Route
             path="/rezepte/neu"
-            element={<RecipeForm onSaved={() => setListVersion(listVersion + 1)} />}
+            element={<RecipeForm onSaved={reloadList} />}
           />
-          <Route path="/rezepte/:id" element={<RecipeDetailView />} />
+          <Route path="/rezepte/:id" element={<RecipeDetailView onDeleted={reloadList} />} />
           <Route path="/protokoll" element={<ProtocolView />} />
           <Route path="*" element={null} />
         </Routes>

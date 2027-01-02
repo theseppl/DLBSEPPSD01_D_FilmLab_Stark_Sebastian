@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router'
-import { fetchRecipe, type RecipeDetail } from './api/recipes'
+import { Link, useNavigate, useParams } from 'react-router'
+import { deleteRecipe, fetchRecipe, type RecipeDetail } from './api/recipes'
 import { formatTime } from './formatTime'
 import styles from './RecipeDetailView.module.css'
 
@@ -43,7 +43,55 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-function RecipeDetailView() {
+// Löschen in zwei Schritten. Der erste Knopf stellt nur die Sicherheitsfrage.
+function DeleteRecipe({ id, onDeleted }: { id: number; onDeleted: () => void }) {
+  const navigate = useNavigate()
+  const [asking, setAsking] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  async function remove() {
+    setDeleting(true)
+    setFailed(false)
+    try {
+      await deleteRecipe(id)
+      onDeleted()
+      navigate('/', { replace: true })
+    } catch {
+      setFailed(true)
+      setDeleting(false)
+    }
+  }
+
+  if (!asking) {
+    return (
+      <button type="button" className={styles.delete} onClick={() => setAsking(true)}>
+        Rezept löschen
+      </button>
+    )
+  }
+
+  return (
+    <div className={styles.confirm} role="group" aria-labelledby="delete-question">
+      <p id="delete-question">Rezept wirklich löschen? Das lässt sich nicht rückgängig machen.</p>
+      {/* Der Fokus liegt auf Abbrechen, damit die Eingabetaste nicht versehentlich löscht. */}
+      <button type="button" autoFocus onClick={() => setAsking(false)}>
+        Abbrechen
+      </button>
+      <button type="button" className={styles.confirmDelete} onClick={remove} disabled={deleting}>
+        Ja, löschen
+      </button>
+      {failed && (
+        <p className={styles.error} role="alert">
+          Rezept konnte nicht gelöscht werden
+        </p>
+      )}
+    </div>
+  )
+}
+
+// onDeleted sagt der App, dass die Liste neu geladen werden muss.
+function RecipeDetailView({ onDeleted }: { onDeleted: () => void }) {
   // Die Nummer des Rezepts steht in der Adresse, zum Beispiel /rezepte/5.
   const { id } = useParams()
   const [state, setState] = useState<DetailState>({ kind: 'loading' })
@@ -82,7 +130,15 @@ function RecipeDetailView() {
       {state.kind === 'error' && (
         <p className={styles.error}>Rezept konnte nicht geladen werden</p>
       )}
-      {state.kind === 'ok' && <Content recipe={state.recipe} />}
+      {state.kind === 'ok' && (
+        <>
+          <Content recipe={state.recipe} />
+          {/* Herstellerrezepte sind geschützt, deshalb gibt es den Knopf nur bei eigenen. */}
+          {state.recipe.origin === 'own' && (
+            <DeleteRecipe id={state.recipe.id} onDeleted={onDeleted} />
+          )}
+        </>
+      )}
     </article>
   )
 }

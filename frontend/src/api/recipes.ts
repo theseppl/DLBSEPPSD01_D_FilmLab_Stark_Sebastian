@@ -122,3 +122,11 @@ export async function createRecipe(input: RecipeInput): Promise<SaveResult> {
   const body: { id: number } = await response.json()
   return { kind: 'saved', id: body.id }
 }
+
+// Löscht ein eigenes Rezept. 404 zählt als Erfolg, denn dann ist das Rezept schon weg.
+export async function deleteRecipe(id: number): Promise<void> {
+  const response = await fetch(`/api/recipes/${id}`, { method: 'DELETE' })
+  if (!response.ok && response.status !== 404) {
+    throw new Error(`Backend antwortet mit Status ${response.status}`)
+  }
+}

@@ -12,7 +12,7 @@ import de.filmlab.reference.ProcessStepRepository;
 
 /**
  * Fachlogik zu den Rezepten. Sie liegt zwischen Controller und Repository.
- * Der Service stellt aus den Tabellen zusammen, was die Detailansicht anzeigt.
+ * Der Service stellt aus den Tabellen zusammen, was die Detailansicht anzeigt, und löscht eigene Rezepte (F-08).
  */
 @Service
 public class RecipeService {
@@ -22,6 +22,11 @@ public class RecipeService {
 
 	// Die Grundzeit eines Rezepts gilt immer für 20 °C.
 	private static final int BASE_TEMPERATURE_C = 20;
+
+	// Mögliche Ergebnisse beim Löschen. PROTECTED heißt, das Rezept stammt vom Hersteller.
+	public enum DeleteResult {
+		DELETED, NOT_FOUND, PROTECTED
+	}
 
 	private final RecipeRepository recipes;
 
@@ -38,6 +43,21 @@ public class RecipeService {
 	@Transactional(readOnly = true)
 	public Optional<RecipeDetail> findDetail(Long id) {
 		return recipes.findById(id).map(this::toDetail);
+	}
+
+	// Löscht ein eigenes Rezept. Herstellerrezepte bleiben erhalten.
+	// Zeitpunkte des Rezepts entfernt die Datenbank mit (ON DELETE CASCADE aus V4).
+	@Transactional
+	public DeleteResult delete(Long id) {
+		Optional<Recipe> found = recipes.findById(id);
+		if (found.isEmpty()) {
+			return DeleteResult.NOT_FOUND;
+		}
+		if (!found.get().isOwn()) {
+			return DeleteResult.PROTECTED;
+		}
+		recipes.delete(found.get());
+		return DeleteResult.DELETED;
 	}
 
 	private RecipeDetail toDetail(Recipe recipe) {
