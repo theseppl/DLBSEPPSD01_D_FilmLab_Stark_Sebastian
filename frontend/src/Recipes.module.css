@@ -136,6 +136,23 @@
   border-color: #2f5d50;
 }
 
+/* Link zum Formular, sieht wie ein Knopf aus. */
+.add {
+  display: block;
+  margin-top: 0.75rem;
+  padding: 1rem;
+  text-align: center;
+  color: #222222;
+  text-decoration: none;
+  background: #ffffff;
+  border: 1px solid #bbbbbb;
+  border-radius: 0.5rem;
+}
+
+.add:hover {
+  border-color: #2f5d50;
+}
+
 /* Rot bei Fehler. */
 .error {
   padding: 0.75rem 1rem;

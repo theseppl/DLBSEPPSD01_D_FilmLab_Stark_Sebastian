@@ -35,6 +35,10 @@ public class Film {
 	protected Film() {
 	}
 
+	public String getId() {
+		return id;
+	}
+
 	public String getManufacturer() {
 		return manufacturer;
 	}

@@ -24,6 +24,10 @@ public class AgitationScheme {
 	protected AgitationScheme() {
 	}
 
+	public String getId() {
+		return id;
+	}
+
 	public String getShortText() {
 		return shortText;
 	}

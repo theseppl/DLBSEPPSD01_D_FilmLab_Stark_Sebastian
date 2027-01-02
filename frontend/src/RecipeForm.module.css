@@ -1,0 +1,97 @@
+/* Aussehen des Formulars nach Wireframe 2b. */
+
+/* Die Kopfzeile sieht aus wie in der Detailansicht und wird von dort übernommen. */
+.header {
+  composes: header from './RecipeDetailView.module.css';
+}
+
+.back {
+  composes: back from './RecipeDetailView.module.css';
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+
+/* Zwei Felder nebeneinander. min-width 0 erlaubt den Spalten, auf schmalen Geräten zu schrumpfen. */
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+/* Schriftgröße mindestens 1rem, sonst vergrößert Safari auf dem iPhone beim Antippen die Seite. */
+.field input,
+.field select,
+.fixed {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: #222222;
+  background: #ffffff;
+  border: 1px solid #bbbbbb;
+  border-radius: 0.5rem;
+}
+
+.field [aria-invalid='true'] {
+  border-color: #b3261e;
+}
+
+/* Fester Wert, der nicht geändert werden kann. */
+.fixed {
+  color: #555555;
+  background: #f0eeea;
+}
+
+.fieldError {
+  color: #b3261e;
+  font-size: 0.875rem;
+}
+
+.save,
+.cancel {
+  box-sizing: border-box;
+  padding: 0.9rem;
+  font: inherit;
+  text-align: center;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.save {
+  color: #ffffff;
+  background: #2f5d50;
+  border: 1px solid #2f5d50;
+}
+
+.save:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.cancel {
+  color: #222222;
+  text-decoration: none;
+  background: #ffffff;
+  border: 1px solid #bbbbbb;
+}
+
+.error {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #f8dcdc;
+}

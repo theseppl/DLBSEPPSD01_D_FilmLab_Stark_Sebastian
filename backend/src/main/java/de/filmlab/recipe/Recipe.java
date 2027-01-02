@@ -57,6 +57,14 @@ public class Recipe {
 	@Column(name = "time_20c_minutes", precision = 5, scale = 2)
 	private BigDecimal time20cMinutes;
 
+	// Art der Verarbeitung, zum Beispiel "Dose".
+	@Column(name = "processing", nullable = false, length = 40)
+	private String processing;
+
+	// Kürzel der Quelle, aus der das Rezept stammt.
+	@Column(name = "source_id", nullable = false, length = 10)
+	private String sourceId;
+
 	// Herkunft des Werts, zum Beispiel "Herstellerangabe" oder "eigene Angabe".
 	@Column(name = "status", nullable = false, length = 30)
 	private String status;
@@ -74,6 +82,10 @@ public class Recipe {
 	@Column(name = "temperature_factor_status", length = 30)
 	private String temperatureFactorStatus;
 
+	// Quelle des Faktors k. Sie kann von der Quelle des Rezepts abweichen.
+	@Column(name = "temperature_factor_source_id", length = 10)
+	private String temperatureFactorSourceId;
+
 	// Fixierer und Fixierzeit. Leer heißt, es gilt der eigene Standardablauf.
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "fixer_dilution_id")
@@ -84,6 +96,29 @@ public class Recipe {
 
 	// JPA braucht einen Konstruktor ohne Parameter, um Objekte aus Zeilen zu erzeugen.
 	protected Recipe() {
+	}
+
+	// Neues eigenes Rezept. Werte, die das Formular nicht abfragt, sind hier festgelegt.
+	// Der Faktor k ist freiwillig und darf null sein.
+	static Recipe own(Film film, Dilution dilution, AgitationScheme agitationScheme, BigDecimal time20cMinutes,
+			BigDecimal temperatureFactor, Dilution fixerDilution, BigDecimal fixMinutes) {
+		Recipe recipe = new Recipe();
+		recipe.film = film;
+		recipe.dilution = dilution;
+		recipe.agitationScheme = agitationScheme;
+		recipe.time20cMinutes = time20cMinutes;
+		recipe.fixerDilution = fixerDilution;
+		recipe.fixMinutes = fixMinutes;
+		recipe.processing = "Dose";
+		// Q08 ist die Quelle "Eigene Praxis".
+		recipe.sourceId = "Q08";
+		recipe.status = "eigene Angabe";
+		if (temperatureFactor != null) {
+			recipe.temperatureFactor = temperatureFactor;
+			recipe.temperatureFactorStatus = "Annahme";
+			recipe.temperatureFactorSourceId = "Q08";
+		}
+		return recipe;
 	}
 
 	public Long getId() {

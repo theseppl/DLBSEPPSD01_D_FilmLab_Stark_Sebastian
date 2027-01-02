@@ -100,6 +100,15 @@ describe('App', () => {
     expect(search).toHaveValue('adonal')
   })
 
+  it('öffnet aus der Liste das Formular ohne Fußleiste', async () => {
+    renderApp()
+
+    fireEvent.click(await screen.findByRole('link', { name: '+ Neues Rezept anlegen' }))
+
+    expect(screen.getByRole('heading', { name: 'Neues Rezept' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+  })
+
   it('zeigt im Rezept keine Fußleiste', async () => {
     renderApp()
 
