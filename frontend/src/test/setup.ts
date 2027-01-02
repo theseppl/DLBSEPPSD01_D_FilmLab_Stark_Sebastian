@@ -7,3 +7,6 @@ import { afterEach } from 'vitest'
 afterEach(() => {
   cleanup()
 })
+
+// jsdom kennt kein Scrollen. Diese Attrappe verhindert Fehlermeldungen in den Tests.
+window.scrollTo = () => {}

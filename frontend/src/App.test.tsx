@@ -1,6 +1,53 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+
+// Ein Eintrag der Liste und das zugehörige Rezept, wie das Backend sie liefert.
+const summary = {
+  id: 1,
+  film: 'Kodak TRI-X 400',
+  developer: 'Adonal 1+25',
+  ei: 400,
+  pushStops: 0,
+  temperatureC: 20,
+  timeSeconds: 420,
+  origin: 'own',
+}
+const detail = {
+  id: 1,
+  origin: 'own',
+  title: 'TRI-X 400 / Adonal 1+25',
+  film: 'Kodak TRI-X 400',
+  iso: 400,
+  developer: 'ADOX Adonal 1+25',
+  pushStops: 0,
+  ei: 400,
+  temperatureC: 20,
+  timeSeconds: 420,
+  temperatureFactor: 1.8,
+  temperatureFactorAssumed: true,
+  agitation: 'alle 60 s kippen',
+  fixer: { name: 'Adofix Plus 1+5', secondsFrom: 180, secondsTo: 180 },
+}
+
+// Zeigt die ganze Anwendung an. MemoryRouter ersetzt im Test die Adresszeile des Browsers.
+function renderApp() {
+  // Die Attrappe für fetch antwortet je nach Adresse mit der Liste oder dem Rezept.
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => ({
+      ok: true,
+      status: 200,
+      json: async () => (url === '/api/recipes' ? [summary] : detail),
+    })),
+  )
+  render(
+    <MemoryRouter>
+      <App />
+    </MemoryRouter>,
+  )
+}
 
 describe('App', () => {
   // Stellt nach jedem Test das echte fetch wieder her.
@@ -8,65 +55,31 @@ describe('App', () => {
     vi.unstubAllGlobals()
   })
 
-  it('zeigt den Status an, wenn das Backend antwortet', async () => {
-    // Ersetzt fetch durch eine Attrappe. Sie antwortet je nach Adresse mit Status oder Rezeptliste.
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url: string) => ({
-        ok: true,
-        json: async () =>
-          url === '/api/health' ? { status: 'ok', service: 'filmlab-backend' } : [],
-      })),
-    )
+  it('zeigt die Rezeptliste als Startseite', async () => {
+    renderApp()
 
-    render(<App />)
-
-    // findByText wartet, bis die Antwort angekommen und angezeigt ist.
-    expect(await screen.findByText(/Backend erreichbar/)).toBeInTheDocument()
-    expect(screen.getByText(/filmlab-backend/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Rezepte' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('link', { name: 'Kodak TRI-X 400 Adonal 1+25' }),
+    ).toBeInTheDocument()
   })
 
-  it('zeigt eine Fehlermeldung, wenn das Backend nicht erreichbar ist', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+  it('öffnet ein Rezept und kehrt mit unverändertem Suchtext zur Liste zurück', async () => {
+    renderApp()
+    const search = await screen.findByLabelText('Suche')
+    fireEvent.change(search, { target: { value: 'adonal' } })
 
-    render(<App />)
+    fireEvent.click(screen.getByRole('link', { name: 'Kodak TRI-X 400 Adonal 1+25' }))
 
-    expect(await screen.findByText('Backend nicht erreichbar')).toBeInTheDocument()
-  })
+    // Das Rezept erscheint, die Liste ist ausgeblendet.
+    expect(
+      await screen.findByRole('heading', { name: 'TRI-X 400 / Adonal 1+25' }),
+    ).toBeInTheDocument()
+    expect(search).not.toBeVisible()
 
-  it('zeigt eine Fehlermeldung bei einem Fehlerstatus des Backends', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }))
+    fireEvent.click(screen.getByRole('link', { name: 'Zurück zur Liste' }))
 
-    render(<App />)
-
-    expect(await screen.findByText('Backend nicht erreichbar')).toBeInTheDocument()
-  })
-
-  it('zeigt auch die Rezeptliste an', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url: string) => ({
-        ok: true,
-        json: async () =>
-          url === '/api/health'
-            ? { status: 'ok', service: 'filmlab-backend' }
-            : [
-                {
-                  id: 1,
-                  film: 'Kodak TRI-X 400',
-                  developer: 'Adonal 1+50',
-                  ei: 400,
-                  pushStops: 0,
-                  temperatureC: 20,
-                  timeSeconds: 840,
-                  origin: 'manufacturer',
-                },
-              ],
-      })),
-    )
-
-    render(<App />)
-
-    expect(await screen.findByText('Kodak TRI-X 400 Adonal 1+50')).toBeInTheDocument()
+    expect(search).toBeVisible()
+    expect(search).toHaveValue('adonal')
   })
 })

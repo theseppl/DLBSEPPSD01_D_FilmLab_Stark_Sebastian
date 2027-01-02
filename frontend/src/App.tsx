@@ -1,49 +1,39 @@
-import { useEffect, useState } from 'react'
-import { fetchHealth, type HealthResponse } from './api/health'
+import { useLayoutEffect, useRef } from 'react'
+import { Route, Routes, useMatch } from 'react-router'
 import styles from './App.module.css'
+import RecipeDetailView from './RecipeDetailView'
 import Recipes from './Recipes'
 
-// Die Statusabfrage hat drei Zustände. Erst wird geladen, dann kommt Antwort oder Fehler.
-type BackendState =
-  | { kind: 'loading' }
-  | { kind: 'ok'; health: HealthResponse }
-  | { kind: 'error' }
-
 function App() {
-  // useState merkt sich den Zustand. Ändert er sich, zeichnet React die Seite neu.
-  const [backend, setBackend] = useState<BackendState>({ kind: 'loading' })
+  // Ist die Adresse die eines Rezepts, wird statt der Liste das Rezept gezeigt.
+  const detailOpen = useMatch('/rezepte/:id') !== null
+  // Merkt sich, wie weit die Liste beim Antippen nach unten gescrollt war.
+  // useRef hält den Wert, ohne dass eine Änderung neu zeichnet.
+  const listScroll = useRef(0)
 
-  // useEffect läuft nach dem ersten Anzeigen der Seite und ruft das Backend ab.
-  useEffect(() => {
-    fetchHealth()
-      .then((health) => setBackend({ kind: 'ok', health }))
-      .catch(() => setBackend({ kind: 'error' }))
-  }, [])
+  // Das Rezept beginnt oben. Zurück in der Liste steht man wieder an derselben Stelle.
+  useLayoutEffect(() => {
+    window.scrollTo(0, detailOpen ? 0 : listScroll.current)
+  }, [detailOpen])
 
   return (
     <main className={styles.page}>
-      <h1>FilmLab</h1>
-      <p>Filmentwicklungs-Assistent</p>
+      {/* Die Liste wird nur ausgeblendet und nicht entfernt.
+          So bleiben Suchtext, Filter und geladene Rezepte beim Zurückkehren erhalten. */}
+      <div
+        hidden={detailOpen}
+        onClickCapture={() => {
+          listScroll.current = window.scrollY
+        }}
+      >
+        <Recipes />
+      </div>
 
-      <section aria-label="Backend-Status">
-        {backend.kind === 'loading' && (
-          <p className={styles.status}>Backend wird abgefragt</p>
-        )}
-        {backend.kind === 'ok' && (
-          <p className={`${styles.status} ${styles.ok}`}>
-            Backend erreichbar (Status {backend.health.status}, Dienst{' '}
-            {backend.health.service})
-          </p>
-        )}
-        {backend.kind === 'error' && (
-          <p className={`${styles.status} ${styles.error}`}>
-            Backend nicht erreichbar
-          </p>
-        )}
-      </section>
-
-      {/* Die Rezeptliste liegt in einer eigenen Komponente und lädt ihre Daten selbst. */}
-      <Recipes />
+      {/* Routes zeigt je nach Adresse die passende Ansicht. Für alle anderen Adressen kommt nichts hinzu. */}
+      <Routes>
+        <Route path="/rezepte/:id" element={<RecipeDetailView />} />
+        <Route path="*" element={null} />
+      </Routes>
     </main>
   )
 }
