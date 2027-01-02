@@ -1,6 +1,6 @@
 # FilmLab Backend
 
-REST-Schnittstelle der Anwendung, gebaut mit Spring Boot 4 und Java 21. Das Backend enthält die Fachlogik und liefert später auch die gebaute Oberfläche des Frontends aus. Der aktuelle Stand bietet einen Statusendpunkt, eine angebundene Datenbank mit Flyway, die Stammdaten aus der Fachdatenmappe und eine erste Schnittstelle zum Speichern und Laden von Rezepten. Weitere fachliche Schnittstellen folgen mit den nächsten Tickets.
+REST-Schnittstelle der Anwendung, gebaut mit Spring Boot 4 und Java 21. Das Backend enthält die Fachlogik und liefert im Betrieb auch die gebaute Oberfläche des Frontends aus. Der aktuelle Stand bietet einen Statusendpunkt, eine angebundene Datenbank mit Flyway, die Stammdaten und Rezepte aus der Fachdatenmappe und eine Schnittstelle für die Rezeptliste. Weitere fachliche Schnittstellen folgen mit den nächsten Tickets.
 
 ## Befehle
 
@@ -38,9 +38,9 @@ Der Aufbau der Datenbank steht in SQL-Dateien unter `src/main/resources/db/migra
 
 Im Code greift die Anwendung mit JPA (Hibernate und Spring Data JPA) auf die Tabellen zu. Tabellen, die die Anwendung liest oder schreibt, haben eine Entity-Klasse und ein Repository. Die Stammdaten bekommen diese Klassen, sobald eine Funktion sie braucht. Hibernate prüft beim Start nur, ob die Entity-Klassen zu den Tabellen passen (`ddl-auto=validate`). Angelegt und geändert werden die Tabellen allein von Flyway.
 
-### Stammdaten
+### Stammdaten und Rezepte
 
-Die Migration V2 legt die Tabellen an, V3 füllt sie mit den Werten aus den Datenblättern und der eigenen Praxis (Stand 10.12.2026). Jede Zeile außer in `source` verweist auf ihre Quelle und nennt in `status` die Herkunft des Werts, zum Beispiel Herstellerangabe oder Annahme.
+Die Migration V2 legt die Tabellen an, V3 füllt sie mit den Werten aus den Datenblättern und der eigenen Praxis (Stand 10.12.2026). V4 ersetzt die einfache Rezepttabelle aus V1 durch `recipe` und `time_temperature`, V5 füllt beide. Jede Zeile außer in `source` verweist auf ihre Quelle und nennt in `status` die Herkunft des Werts, zum Beispiel Herstellerangabe oder Annahme.
 
 | Tabelle | Inhalt | Zeilen |
 |---|---|---|
@@ -51,19 +51,19 @@ Die Migration V2 legt die Tabellen an, V3 füllt sie mit den Werten aus den Date
 | agitation_scheme | Kippschemata | 4 |
 | process_step | Schritte vom Entwickeln bis zum Trocknen | 12 |
 | domain_rule | Fachregeln mit Grenzwerten | 16 |
+| recipe | Rezepte aus Film, Entwickler, Kippschema und Zeit bei 20 °C | 64 |
+| time_temperature | Entwicklungszeiten je Temperatur | 122 |
 
 ## Schnittstelle
 
 | Anfrage | Antwort |
 |---|---|
 | `GET /api/health` | `{"status":"ok","service":"filmlab-backend"}` |
-| `GET /api/recipes` | Liste aller Rezepte als JSON, das neueste zuerst |
-| `POST /api/recipes` mit `{"name":"..."}` | Status 201 und das angelegte Rezept mit `id` und `createdAt` |
+| `GET /api/recipes` | Liste aller Rezepte als JSON mit `id`, `film`, `developer`, `ei`, `pushStops`, `temperatureC`, `timeSeconds` und `origin` (own oder manufacturer) |
 
-Der Health-Endpunkt zeigt, dass die Anwendung läuft. Render kann ihn später als Health Check nutzen. Beim Anlegen eines Rezepts wird ein leerer Name oder ein Name mit mehr als 200 Zeichen mit Status 400 abgelehnt. Ausprobieren lässt sich die Schnittstelle bei laufendem Backend im Terminal.
+Der Health-Endpunkt zeigt, dass die Anwendung läuft. Render kann ihn später als Health Check nutzen. In der Rezeptliste stehen die eigenen Rezepte oben, danach folgen Filme aus dem eigenen Bestand, der Rest ist nach Film, Push und Entwickler sortiert. Das Anlegen und Bearbeiten folgt mit eigenen Tickets. Ausprobieren lässt sich die Schnittstelle bei laufendem Backend im Terminal.
 
 ```
-curl -i -X POST http://localhost:8080/api/recipes -H "Content-Type: application/json" -d '{"name":"Tri-X in Rodinal 1+50"}'
 curl http://localhost:8080/api/recipes
 ```
 
@@ -74,7 +74,8 @@ curl http://localhost:8080/api/recipes
 | pom.xml | Bauplan mit Abhängigkeiten, Java-Version und Maven-Plugins |
 | src/main/java/de/filmlab/FilmlabBackendApplication.java | Startpunkt der Anwendung |
 | src/main/java/de/filmlab/health/HealthController.java | Endpunkt GET /api/health |
-| src/main/java/de/filmlab/recipe | Rezepte mit Entity Recipe, RecipeRepository und RecipeController (GET und POST /api/recipes) |
+| src/main/java/de/filmlab/recipe | Rezepte mit Entity Recipe, RecipeRepository und RecipeController (GET /api/recipes) |
+| src/main/java/de/filmlab/reference | Entities Film und Dilution für die Stammdaten |
 | src/main/resources/application.properties | Einstellungen der Anwendung, dazu die Verbindung zur Datenbank |
 | src/main/resources/db/migration | Flyway-Migrationen für den Aufbau der Datenbank |
 | src/test/java/de/filmlab | Tests des Backends |
@@ -87,10 +88,10 @@ Die Tests nutzen JUnit und Spring Boot Test. Tests mit Datenbank laufen im Profi
 
 - HealthControllerTest prüft den Endpunkt mit einer simulierten Anfrage im Speicher. Dabei läuft kein echter Server.
 - FilmlabBackendApplicationTests prüft, dass die Anwendung startet.
-- FlywayMigrationTest prüft gegen die Testdatenbank, dass Flyway die Migrationen ausgeführt und die Tabelle recipe angelegt hat.
-- ReferenceDataTest prüft, dass alle Stammdaten vorhanden sind und die Datenbank Zeilen mit unbekannter Quelle oder unbekanntem Status ablehnt.
-- RecipeRepositoryTest prüft, dass ein gespeichertes Rezept aus der Datenbank wieder geladen werden kann.
-- RecipeControllerTest ist ein Integrationstest der Rezept-Schnittstelle. Er läuft mit der ganzen Anwendung und der Testdatenbank und prüft das Anlegen, die Liste und die Ablehnung ungültiger Namen.
+- FlywayMigrationTest prüft gegen die Testdatenbank, dass Flyway die Migrationen ausgeführt und die Rezepttabellen angelegt hat.
+- ReferenceDataTest prüft, dass alle Stammdaten, Rezepte und Zeitpunkte vorhanden sind und die Datenbank Zeilen mit unbekannter Quelle oder unbekanntem Status ablehnt.
+- RecipeRepositoryTest prüft, dass die Rezepte mit Film und Entwickler geladen werden und das eigene Rezept oben steht.
+- RecipeControllerTest ist ein Integrationstest der Rezept-Schnittstelle. Er läuft mit der ganzen Anwendung und der Testdatenbank und prüft die Anzahl der Einträge und die Werte der Liste.
 
 Tests, die Daten schreiben, laufen in einer Transaktion, die am Ende zurückgerollt wird. In der Testdatenbank bleiben deshalb keine Daten zurück.
 

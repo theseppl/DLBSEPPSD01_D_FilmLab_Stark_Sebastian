@@ -15,7 +15,8 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
 
 	// Lädt alle Rezepte in der Reihenfolge der Liste. Eigene Rezepte stehen oben, danach folgen Filme
 	// aus dem eigenen Bestand, der Rest ist nach Film, Push und Entwickler sortiert.
-	// "join fetch" holt Film und Entwickler in derselben Abfrage. Sonst käme für jede Zeile eine weitere hinzu.
+	// "join fetch" holt Film und Entwickler in derselben Abfrage. Ohne das wären sie nach der Abfrage
+	// noch nicht geladen, und der spätere Zugriff im Controller schlüge fehl.
 	@Query("""
 			select r from Recipe r
 			join fetch r.film f
