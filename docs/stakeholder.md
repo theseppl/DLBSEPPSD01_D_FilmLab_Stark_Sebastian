@@ -9,7 +9,7 @@ Stand 11.12.2026, Entwurf. Die Übersicht nennt die Personen und Stellen, die au
 | Prüfende | extern, Hochschule | Bewerten Präsentation und Prozess nach dem Prüfungsleitfaden. Brauchen Einsicht in Repository und Board. | hoch | hoch | Repository und Board öffentlich halten und den Prozess über Tickets, Meilensteine und Dokumente belegen. |
 | IU Internationale Hochschule | extern, Hochschule | Legt Aufgabenstellung, Prüfungsleitfaden und den Ablauf in Bongo fest. Das Urheberrecht an der Aufgabenstellung liegt bei ihr. | hoch | gering | Vorgaben einhalten, die Aufgabenstellung nicht veröffentlichen. |
 | Hobby-Fotografen mit eigener Filmentwicklung | extern, Zielgruppe | Erwarten verlässliche Zeiten und Mengen und eine Bedienung am Entwicklungstank, auch mit nassen Händen. | gering | mittel | Als Nutzungskontext in den Anforderungen berücksichtigen, zum Beispiel Handy im Hochformat und große Tasten. |
-| Hersteller von Filmen und Chemie | extern, Datenquelle | Liefern über Datenblätter die Fachwerte. Sie nehmen am Projekt nicht aktiv teil. | gering | gering | Quelle und Status je Wert nennen, Herstellerangaben unverändert übernehmen. |
+| Hersteller von Filmen und Chemie | extern, Datenquelle | Liefern über Datenblätter die Fachwerte. Sie nehmen am Projekt nicht aktiv teil. | gering | gering | Quelle und Status je Wert in der Datenbank festhalten, Herstellerangaben unverändert übernehmen. |
 | Anbieter von GitHub, Render und Neon | extern, Dienstleister | Stellen kostenlose Dienste unter ihren Nutzungsbedingungen bereit. | mittel | gering | Tarife und Grenzen beobachten, siehe Risikoanalyse. |
 
 Nach Einschätzung des Projektautors ist der Tutor zugleich Prüfer. Dann gelten die Zeilen Tutor und Prüfende für dieselbe Person.

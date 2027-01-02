@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { fetchRecipes, type RecipeSummary } from './api/recipes'
 import { filterRecipes, type OriginFilter } from './filterRecipes'
+import { formatTime } from './formatTime'
 import styles from './Recipes.module.css'
 
 // Die Liste hat drei Zustände. Erst wird geladen, dann kommen die Rezepte oder ein Fehler.
@@ -16,18 +18,11 @@ const ORIGIN_FILTERS: { value: OriginFilter; label: string }[] = [
   { value: 'manufacturer', label: 'Hersteller' },
 ]
 
-// Macht aus Sekunden die übliche Schreibweise, zum Beispiel 405 zu "6:45 min".
-function formatTime(seconds: number): string {
-  const minutes = Math.floor(seconds / 60)
-  const rest = String(seconds % 60).padStart(2, '0')
-  return `${minutes}:${rest} min`
-}
-
-// Überschrift einer Karte. Bei Push-Rezepten gehört der Belichtungsindex dazu,
+// Überschrift einer Karte. Bei Push-Rezepten gehört der Wert dazu, mit dem belichtet wurde,
 // sonst sähen mehrere Karten gleich aus.
 function cardTitle(recipe: RecipeSummary): string {
   const title = `${recipe.film} ${recipe.developer}`
-  return recipe.pushStops > 0 ? `${title}, EI ${recipe.ei}` : title
+  return recipe.pushStops > 0 ? `${title}, Push auf ISO ${recipe.ei}` : title
 }
 
 function Recipes() {
@@ -49,8 +44,8 @@ function Recipes() {
     list.kind === 'ok' ? filterRecipes(list.recipes, search, origin) : []
 
   return (
-    <section aria-label="Rezepte" className={styles.recipes}>
-      <h2>Rezepte</h2>
+    <section aria-label="Rezepte">
+      <h1 className={styles.header}>Rezepte</h1>
 
       {list.kind === 'loading' && <p>Rezepte werden geladen</p>}
       {list.kind === 'error' && (
@@ -93,13 +88,16 @@ function Recipes() {
           {/* Der key hilft React, die Einträge beim Neuzeichnen wiederzuerkennen. */}
           {visible.map((recipe) => (
             <li key={recipe.id} className={styles.card}>
-              <h3 className={styles.title}>{cardTitle(recipe)}</h3>
+              {/* Der Link führt zur Detailansicht. Über CSS ist die ganze Karte anklickbar. */}
+              <h2 className={styles.title}>
+                <Link to={`/rezepte/${recipe.id}`}>{cardTitle(recipe)}</Link>
+              </h2>
               <p className={styles.values}>
                 <span>{recipe.temperatureC} °C</span>
                 <span>
                   {recipe.timeSeconds === null
                     ? 'keine Zeit angegeben'
-                    : formatTime(recipe.timeSeconds)}
+                    : `${formatTime(recipe.timeSeconds)} min`}
                 </span>
               </p>
               <span

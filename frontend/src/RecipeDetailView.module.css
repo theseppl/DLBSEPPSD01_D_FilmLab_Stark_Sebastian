@@ -1,0 +1,62 @@
+/* Aussehen der Detailansicht nach Wireframe 2. */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid #dddddd;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+/* Der Pfeil ist groß genug, um ihn mit dem Finger sicher zu treffen. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-width: 2.25rem;
+  min-height: 2.75rem;
+  font-size: 2rem;
+  color: #222222;
+  text-decoration: none;
+}
+
+.list {
+  margin: 0.5rem 0 0;
+}
+
+/* Bezeichnung links, Wert rechts. Lange Werte brechen in der rechten Spalte um. */
+.row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid #dddddd;
+}
+
+.row dt {
+  color: #6b6b6b;
+}
+
+.row dd {
+  justify-self: end;
+  margin: 0;
+}
+
+/* Kennzeichen für einen geschätzten Wert. */
+.assumption {
+  margin-right: 0.5rem;
+  padding: 0 0.35rem;
+  border-radius: 0.25rem;
+  background: #fbe7b0;
+  font-size: 0.8rem;
+}
+
+.error {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #f8dcdc;
+}

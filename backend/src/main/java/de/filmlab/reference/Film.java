@@ -23,6 +23,10 @@ public class Film {
 	@Column(name = "name", nullable = false, length = 100)
 	private String name;
 
+	// Nennempfindlichkeit. Nicht jede Quelle nennt sie.
+	@Column(name = "iso")
+	private Integer iso;
+
 	// Sagt, ob der Film im eigenen Bestand ist.
 	@Column(name = "own_stock", nullable = false)
 	private boolean ownStock;
@@ -37,6 +41,10 @@ public class Film {
 
 	public String getName() {
 		return name;
+	}
+
+	public Integer getIso() {
+		return iso;
 	}
 
 }

@@ -8,13 +8,13 @@ FilmLab begleitet Nutzerinnen und Nutzer bei der Filmentwicklung am Entwicklungs
 
 ## Status
 
-Das Projekt befindet sich in Iteration 2 (Rezepte). Backend und Frontend laufen lokal, die Startseite fragt den Health-Endpunkt des Backends ab, und das Datenbankschema wird mit Flyway verwaltet. Filme, Chemikalien, Rezepte und Entwicklungszeiten aus den Datenblättern liegen mit Quelle und Status in der Datenbank. Die Oberfläche zeigt die Rezepte als Liste mit Film, Entwickler, Temperatur, Zeit und Herkunft. Die Liste lässt sich nach Film oder Entwickler durchsuchen und nach Herkunft filtern. Detailansicht und das Anlegen eigener Rezepte folgen. Ein Dockerfile baut Oberfläche und Backend zu einem Image. Eine Pipeline mit GitHub Actions prüft Frontend und Backend bei jedem Pull Request. Die Anwendung läuft bei Render mit der Datenbank bei Neon und ist über HTTPS erreichbar. Dieser Abschnitt wird mit jeder Iteration aktualisiert.
+Das Projekt befindet sich in Iteration 2 (Rezepte). Backend und Frontend laufen lokal, und das Datenbankschema wird mit Flyway verwaltet. Filme, Chemikalien, Rezepte und Entwicklungszeiten aus den Datenblättern liegen mit Quelle und Status in der Datenbank. Die Oberfläche zeigt die Rezepte als Liste mit Film, Entwickler, Temperatur, Zeit und Herkunft. Die Liste lässt sich nach Film oder Entwickler durchsuchen und nach Herkunft filtern. Ein Antippen öffnet die Detailansicht mit Grundzeit, Kippschema und Fixierer. Geschätzte Werte sind dort als Annahme gekennzeichnet. Das Anlegen eigener Rezepte folgt. Ein Dockerfile baut Oberfläche und Backend zu einem Image. Eine Pipeline mit GitHub Actions prüft Frontend und Backend bei jedem Pull Request. Die Anwendung läuft bei Render mit der Datenbank bei Neon und ist über HTTPS erreichbar. Dieser Abschnitt wird mit jeder Iteration aktualisiert.
 
 ## Technik
 
 | Bereich | Umsetzung |
 |---|---|
-| Frontend | React, TypeScript, Vite, CSS Modules |
+| Frontend | React, React Router, TypeScript, Vite, CSS Modules |
 | Backend | Spring Boot 4 mit Java 21, REST-Schnittstelle |
 | Datenbank | PostgreSQL (Neon), JPA, Flyway-Migrationen |
 | Tests | JUnit, Spring Boot Test, Vitest, React Testing Library, geplant ein End-to-End-Test mit Playwright |

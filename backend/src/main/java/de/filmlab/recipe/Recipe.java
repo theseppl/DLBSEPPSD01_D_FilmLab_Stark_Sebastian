@@ -3,6 +3,7 @@ package de.filmlab.recipe;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+import de.filmlab.reference.AgitationScheme;
 import de.filmlab.reference.Dilution;
 import de.filmlab.reference.Film;
 import jakarta.persistence.Column;
@@ -60,6 +61,27 @@ public class Recipe {
 	@Column(name = "status", nullable = false, length = 30)
 	private String status;
 
+	// Kippschema, nach dem die Dose bewegt wird.
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "agitation_scheme_id", nullable = false)
+	private AgitationScheme agitationScheme;
+
+	// Faktor k, um den sich die Zeit je 10 °C ändert. Nur wenige Rezepte haben einen.
+	@Column(name = "temperature_factor", precision = 4, scale = 2)
+	private BigDecimal temperatureFactor;
+
+	// Sagt, wie belastbar der Faktor ist, zum Beispiel "Annahme".
+	@Column(name = "temperature_factor_status", length = 30)
+	private String temperatureFactorStatus;
+
+	// Fixierer und Fixierzeit. Leer heißt, es gilt der eigene Standardablauf.
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "fixer_dilution_id")
+	private Dilution fixerDilution;
+
+	@Column(name = "fix_minutes", precision = 5, scale = 2)
+	private BigDecimal fixMinutes;
+
 	// JPA braucht einen Konstruktor ohne Parameter, um Objekte aus Zeilen zu erzeugen.
 	protected Recipe() {
 	}
@@ -88,13 +110,38 @@ public class Recipe {
 		return pushStops;
 	}
 
-	// Die Tabelle speichert Minuten, zum Beispiel 6.75. Für Anzeige und Timer sind ganze Sekunden praktischer.
-	// Ohne Zeit bei 20 °C bleibt der Wert leer.
-	public Integer getTimeSeconds() {
-		if (time20cMinutes == null) {
+	// Die Tabellen speichern Minuten, zum Beispiel 6.75. Für Anzeige und Timer sind ganze Sekunden praktischer.
+	// Ohne Angabe bleibt der Wert leer.
+	static Integer toSeconds(BigDecimal minutes) {
+		if (minutes == null) {
 			return null;
 		}
-		return time20cMinutes.multiply(BigDecimal.valueOf(60)).setScale(0, RoundingMode.HALF_UP).intValueExact();
+		return minutes.multiply(BigDecimal.valueOf(60)).setScale(0, RoundingMode.HALF_UP).intValueExact();
+	}
+
+	// Entwicklungszeit bei 20 °C in Sekunden.
+	public Integer getTimeSeconds() {
+		return toSeconds(time20cMinutes);
+	}
+
+	public AgitationScheme getAgitationScheme() {
+		return agitationScheme;
+	}
+
+	public BigDecimal getTemperatureFactor() {
+		return temperatureFactor;
+	}
+
+	public boolean isTemperatureFactorAssumed() {
+		return "Annahme".equals(temperatureFactorStatus);
+	}
+
+	public Dilution getFixerDilution() {
+		return fixerDilution;
+	}
+
+	public BigDecimal getFixMinutes() {
+		return fixMinutes;
 	}
 
 	// Eigene Rezepte erkennt man am Status. Alle anderen stammen aus Herstellerunterlagen.

@@ -21,3 +21,41 @@ export async function fetchRecipes(): Promise<RecipeSummary[]> {
   }
   return response.json()
 }
+
+// Ein Rezept mit den Werten der Detailansicht. null heißt, es gibt keine Angabe.
+export type RecipeDetail = {
+  id: number
+  origin: 'own' | 'manufacturer'
+  // Überschrift ohne Herstellernamen, zum Beispiel "TRI-X 400 / Adonal 1+25".
+  title: string
+  film: string
+  iso: number | null
+  developer: string
+  // Um wie viele Blenden gepusht wird. 0 bedeutet normale Entwicklung.
+  pushStops: number
+  // Wert, mit dem belichtet wurde. Angezeigt wird er nur bei Push-Rezepten.
+  ei: number | null
+  temperatureC: number
+  timeSeconds: number | null
+  temperatureFactor: number | null
+  // Wahr, wenn der Faktor k nur geschätzt ist.
+  temperatureFactorAssumed: boolean
+  agitation: string
+  fixer: {
+    name: string
+    secondsFrom: number | null
+    secondsTo: number | null
+  }
+}
+
+// Holt ein Rezept. Gibt es die Nummer nicht, ist das Ergebnis null. Bei anderen Fehlern wird ein Fehler geworfen.
+export async function fetchRecipe(id: string): Promise<RecipeDetail | null> {
+  const response = await fetch(`/api/recipes/${encodeURIComponent(id)}`)
+  if (response.status === 404) {
+    return null
+  }
+  if (!response.ok) {
+    throw new Error(`Backend antwortet mit Status ${response.status}`)
+  }
+  return response.json()
+}

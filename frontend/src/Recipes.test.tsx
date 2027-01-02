@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { RecipeSummary } from './api/recipes'
 import Recipes from './Recipes'
@@ -34,6 +35,15 @@ function serveRecipes(recipes: RecipeSummary[]) {
   )
 }
 
+// Zeigt die Liste an. MemoryRouter ersetzt im Test die Adresszeile, sonst gingen die Links nicht.
+function renderRecipes() {
+  render(
+    <MemoryRouter>
+      <Recipes />
+    </MemoryRouter>,
+  )
+}
+
 // Wartet auf die Karte mit der gegebenen Überschrift und gibt Abfragen zurück, die nur in ihr suchen.
 async function findCard(title: string) {
   const heading = await screen.findByRole('heading', { name: title })
@@ -49,7 +59,7 @@ describe('Recipes', () => {
   it('zeigt Film, Entwickler, Temperatur und Zeit an', async () => {
     serveRecipes([ownRecipe])
 
-    render(<Recipes />)
+    renderRecipes()
 
     const card = await findCard('Kodak TRI-X 400 Adonal 1+25')
     expect(card.getByText('20 °C')).toBeInTheDocument()
@@ -59,48 +69,58 @@ describe('Recipes', () => {
   it('kennzeichnet die Herkunft jedes Rezepts', async () => {
     serveRecipes([ownRecipe, pushRecipe])
 
-    render(<Recipes />)
+    renderRecipes()
 
     const own = await findCard('Kodak TRI-X 400 Adonal 1+25')
-    const manufacturer = await findCard('Kodak TRI-X 400 D-76, EI 1600')
+    const manufacturer = await findCard('Kodak TRI-X 400 D-76, Push auf ISO 1600')
     expect(own.getByText('Eigene')).toBeInTheDocument()
     expect(manufacturer.getByText('Hersteller')).toBeInTheDocument()
   })
 
-  it('nennt bei Push-Rezepten den Belichtungsindex', async () => {
+  it('nennt bei Push-Rezepten den Wert der Belichtung', async () => {
     serveRecipes([pushRecipe])
 
-    render(<Recipes />)
+    renderRecipes()
 
-    const card = await findCard('Kodak TRI-X 400 D-76, EI 1600')
+    const card = await findCard('Kodak TRI-X 400 D-76, Push auf ISO 1600')
     expect(card.getByText('9:30 min')).toBeInTheDocument()
   })
 
   it('zeigt einen Hinweis, wenn die Quelle keine Zeit nennt', async () => {
     serveRecipes([{ ...pushRecipe, timeSeconds: null }])
 
-    render(<Recipes />)
+    renderRecipes()
 
-    const card = await findCard('Kodak TRI-X 400 D-76, EI 1600')
+    const card = await findCard('Kodak TRI-X 400 D-76, Push auf ISO 1600')
     expect(card.getByText('keine Zeit angegeben')).toBeInTheDocument()
+  })
+
+  it('verlinkt jede Karte mit der Detailansicht', async () => {
+    serveRecipes([ownRecipe])
+
+    renderRecipes()
+
+    expect(
+      await screen.findByRole('link', { name: 'Kodak TRI-X 400 Adonal 1+25' }),
+    ).toHaveAttribute('href', '/rezepte/1')
   })
 
   it('schränkt die Liste beim Suchen ein', async () => {
     serveRecipes([ownRecipe, pushRecipe])
-    render(<Recipes />)
+    renderRecipes()
     await findCard('Kodak TRI-X 400 Adonal 1+25')
 
     fireEvent.change(screen.getByLabelText('Suche'), { target: { value: 'd76' } })
 
     expect(screen.getAllByRole('listitem')).toHaveLength(1)
     expect(
-      screen.getByRole('heading', { name: 'Kodak TRI-X 400 D-76, EI 1600' }),
+      screen.getByRole('heading', { name: 'Kodak TRI-X 400 D-76, Push auf ISO 1600' }),
     ).toBeInTheDocument()
   })
 
   it('filtert nach Herkunft und markiert den gewählten Knopf', async () => {
     serveRecipes([ownRecipe, pushRecipe])
-    render(<Recipes />)
+    renderRecipes()
     await findCard('Kodak TRI-X 400 Adonal 1+25')
     const ownButton = screen.getByRole('button', { name: 'Eigene' })
 
@@ -119,7 +139,7 @@ describe('Recipes', () => {
 
   it('zeigt einen Hinweis, wenn die Suche nichts findet', async () => {
     serveRecipes([ownRecipe])
-    render(<Recipes />)
+    renderRecipes()
     await findCard('Kodak TRI-X 400 Adonal 1+25')
 
     fireEvent.change(screen.getByLabelText('Suche'), { target: { value: 'delta' } })
@@ -131,7 +151,7 @@ describe('Recipes', () => {
   it('zeigt einen Hinweis, wenn es noch keine Rezepte gibt', async () => {
     serveRecipes([])
 
-    render(<Recipes />)
+    renderRecipes()
 
     expect(await screen.findByText('Noch keine Rezepte vorhanden')).toBeInTheDocument()
   })
@@ -139,7 +159,7 @@ describe('Recipes', () => {
   it('zeigt eine Fehlermeldung, wenn die Liste nicht geladen werden kann', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
 
-    render(<Recipes />)
+    renderRecipes()
 
     expect(
       await screen.findByText('Rezepte konnten nicht geladen werden'),

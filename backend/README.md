@@ -1,6 +1,6 @@
 # FilmLab Backend
 
-REST-Schnittstelle der Anwendung, gebaut mit Spring Boot 4 und Java 21. Das Backend enthält die Fachlogik und liefert im Betrieb auch die gebaute Oberfläche des Frontends aus. Der aktuelle Stand bietet einen Statusendpunkt, eine angebundene Datenbank mit Flyway, die Stammdaten und Rezepte aus der Fachdatenmappe und eine Schnittstelle für die Rezeptliste. Weitere fachliche Schnittstellen folgen mit den nächsten Tickets.
+REST-Schnittstelle der Anwendung, gebaut mit Spring Boot 4 und Java 21. Das Backend enthält die Fachlogik und liefert im Betrieb auch die gebaute Oberfläche des Frontends aus. Der aktuelle Stand bietet einen Statusendpunkt, eine angebundene Datenbank mit Flyway, die Stammdaten und Rezepte aus der Fachdatenmappe und Schnittstellen für die Rezeptliste und die Detailansicht. Weitere fachliche Schnittstellen folgen mit den nächsten Tickets.
 
 ## Befehle
 
@@ -40,7 +40,7 @@ Im Code greift die Anwendung mit JPA (Hibernate und Spring Data JPA) auf die Tab
 
 ### Stammdaten und Rezepte
 
-Die Migration V2 legt die Tabellen an, V3 füllt sie mit den Werten aus den Datenblättern und der eigenen Praxis (Stand 10.12.2026). V4 ersetzt die einfache Rezepttabelle aus V1 durch `recipe` und `time_temperature`, V5 füllt beide. Jede Zeile außer in `source` verweist auf ihre Quelle und nennt in `status` die Herkunft des Werts, zum Beispiel Herstellerangabe oder Annahme.
+Die Migration V2 legt die Tabellen an, V3 füllt sie mit den Werten aus den Datenblättern und der eigenen Praxis (Stand 10.12.2026). V4 ersetzt die einfache Rezepttabelle aus V1 durch `recipe` und `time_temperature`, V5 füllt beide. V6 ergänzt am Rezept den Fixierer und eigene Statusangaben für den Belichtungsindex und den Temperaturfaktor k, weil beide bei einigen Rezepten Annahmen sind. V7 ergänzt eine Kurzfassung je Kippschema für die Anzeige. Jede Zeile außer in `source` verweist auf ihre Quelle und nennt in `status` die Herkunft des Werts, zum Beispiel Herstellerangabe oder Annahme. Diese Angaben belegen die Fachdaten in der Datenbank. Die Schnittstelle gibt nur weiter, ob ein Wert geschätzt ist.
 
 | Tabelle | Inhalt | Zeilen |
 |---|---|---|
@@ -60,8 +60,9 @@ Die Migration V2 legt die Tabellen an, V3 füllt sie mit den Werten aus den Date
 |---|---|
 | `GET /api/health` | `{"status":"ok","service":"filmlab-backend"}` |
 | `GET /api/recipes` | Liste aller Rezepte als JSON mit `id`, `film`, `developer`, `ei`, `pushStops`, `temperatureC`, `timeSeconds` und `origin` (own oder manufacturer) |
+| `GET /api/recipes/{id}` | Ein Rezept mit `id`, `origin`, `title`, `film`, `iso`, `developer`, `pushStops`, `ei`, `temperatureC`, `timeSeconds`, `temperatureFactor`, `temperatureFactorAssumed`, `agitation` und `fixer`. Eine unbekannte Nummer ergibt Status 404. |
 
-Der Health-Endpunkt zeigt, dass die Anwendung läuft. Render kann ihn später als Health Check nutzen. In der Rezeptliste stehen die eigenen Rezepte oben, danach folgen Filme aus dem eigenen Bestand, der Rest ist nach Film, Push und Entwickler sortiert. Das Anlegen und Bearbeiten folgt mit eigenen Tickets. Ausprobieren lässt sich die Schnittstelle bei laufendem Backend im Terminal.
+Der Health-Endpunkt zeigt, dass die Anwendung läuft. Render nutzt ihn als Health Check. In der Rezeptliste stehen die eigenen Rezepte oben, danach folgen Filme aus dem eigenen Bestand, der Rest ist nach Film, Push und Entwickler sortiert. Steht an einem Rezept kein Fixierer, liefert die Detailansicht den Fixierschritt aus dem eigenen Standardablauf. Das Anlegen und Bearbeiten folgt mit eigenen Tickets. Ausprobieren lässt sich die Schnittstelle bei laufendem Backend im Terminal.
 
 ```
 curl http://localhost:8080/api/recipes
@@ -74,8 +75,8 @@ curl http://localhost:8080/api/recipes
 | pom.xml | Bauplan mit Abhängigkeiten, Java-Version und Maven-Plugins |
 | src/main/java/de/filmlab/FilmlabBackendApplication.java | Startpunkt der Anwendung |
 | src/main/java/de/filmlab/health/HealthController.java | Endpunkt GET /api/health |
-| src/main/java/de/filmlab/recipe | Rezepte mit Entity Recipe, RecipeRepository und RecipeController (GET /api/recipes) |
-| src/main/java/de/filmlab/reference | Entities Film und Dilution für die Stammdaten |
+| src/main/java/de/filmlab/recipe | Rezepte mit Entity Recipe, RecipeRepository, RecipeService und RecipeController. Der Service stellt die Detailansicht zusammen |
+| src/main/java/de/filmlab/reference | Entities für die Stammdaten (Film, Chemical, Dilution, AgitationScheme, ProcessStep) |
 | src/main/resources/application.properties | Einstellungen der Anwendung, dazu die Verbindung zur Datenbank |
 | src/main/resources/db/migration | Flyway-Migrationen für den Aufbau der Datenbank |
 | src/test/java/de/filmlab | Tests des Backends |
@@ -91,7 +92,8 @@ Die Tests nutzen JUnit und Spring Boot Test. Tests mit Datenbank laufen im Profi
 - FlywayMigrationTest prüft gegen die Testdatenbank, dass Flyway die Migrationen ausgeführt und die Rezepttabellen angelegt hat.
 - ReferenceDataTest prüft, dass alle Stammdaten, Rezepte und Zeitpunkte vorhanden sind und die Datenbank Zeilen mit unbekannter Quelle oder unbekanntem Status ablehnt.
 - RecipeRepositoryTest prüft, dass die Rezepte mit Film und Entwickler geladen werden und das eigene Rezept oben steht.
-- RecipeControllerTest ist ein Integrationstest der Rezept-Schnittstelle. Er läuft mit der ganzen Anwendung und der Testdatenbank und prüft die Anzahl der Einträge und die Werte der Liste.
+- RecipeControllerTest ist ein Integrationstest der Rezept-Schnittstelle. Er läuft mit der ganzen Anwendung und der Testdatenbank und prüft die Anzahl der Einträge, die Werte der Liste und der Detailansicht und die Antwort bei unbekannter Nummer.
+- RecipeServiceTest prüft, dass die Detailansicht die Werte aus dem Wireframe liefert, ein geschätzter Faktor k gekennzeichnet ist, der richtige Fixierer erscheint und jedes Rezept ein Kippschema hat.
 
 Tests, die Daten schreiben, laufen in einer Transaktion, die am Ende zurückgerollt wird. In der Testdatenbank bleiben deshalb keine Daten zurück.
 

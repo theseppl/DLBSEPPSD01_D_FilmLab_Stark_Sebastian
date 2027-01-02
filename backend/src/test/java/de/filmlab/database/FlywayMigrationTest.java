@@ -24,7 +24,7 @@ class FlywayMigrationTest {
 	@Test
 	void latestMigrationIsApplied() {
 		Integer count = jdbcTemplate.queryForObject(
-				"select count(*) from flyway_schema_history where version = '5' and success", Integer.class);
+				"select count(*) from flyway_schema_history where version = '7' and success", Integer.class);
 
 		assertThat(count).isEqualTo(1);
 	}
