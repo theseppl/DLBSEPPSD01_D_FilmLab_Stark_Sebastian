@@ -18,6 +18,9 @@ const ORIGIN_FILTERS: { value: OriginFilter; label: string }[] = [
   { value: 'manufacturer', label: 'Hersteller' },
 ]
 
+// So viele Rezepte zeigt die Startansicht, bevor die ganze Liste aufgeklappt wird.
+const PREVIEW_COUNT = 2
+
 // Überschrift einer Karte. Bei Push-Rezepten gehört der Wert dazu, mit dem belichtet wurde,
 // sonst sähen mehrere Karten gleich aus.
 function cardTitle(recipe: RecipeSummary): string {
@@ -30,6 +33,8 @@ function Recipes() {
   // Suchtext und gewählte Herkunft.
   const [search, setSearch] = useState('')
   const [origin, setOrigin] = useState<OriginFilter>('all')
+  // Sagt, ob die ganze Liste aufgeklappt ist.
+  const [expanded, setExpanded] = useState(false)
 
   // Beim ersten Anzeigen der Seite wird die Liste geladen.
   useEffect(() => {
@@ -42,6 +47,12 @@ function Recipes() {
   // Sie brauchen deshalb keinen eigenen Zustand.
   const visible =
     list.kind === 'ok' ? filterRecipes(list.recipes, search, origin) : []
+
+  // Gekürzt wird nur die Startansicht. Wer sucht oder filtert, sieht alle Treffer.
+  const startView = search.trim() === '' && origin === 'all'
+  const canExpand = startView && visible.length > PREVIEW_COUNT
+  // Die Reihenfolge kommt vom Backend, eigene Rezepte stehen dort oben.
+  const shown = canExpand && !expanded ? visible.slice(0, PREVIEW_COUNT) : visible
 
   return (
     <section aria-label="Rezepte">
@@ -83,10 +94,10 @@ function Recipes() {
           {visible.length === 0 && <p>Keine Rezepte gefunden</p>}
         </>
       )}
-      {visible.length > 0 && (
+      {shown.length > 0 && (
         <ul className={styles.list}>
           {/* Der key hilft React, die Einträge beim Neuzeichnen wiederzuerkennen. */}
-          {visible.map((recipe) => (
+          {shown.map((recipe) => (
             <li key={recipe.id} className={styles.card}>
               {/* Der Link führt zur Detailansicht. Über CSS ist die ganze Karte anklickbar. */}
               <h2 className={styles.title}>
@@ -112,6 +123,19 @@ function Recipes() {
             </li>
           ))}
         </ul>
+      )}
+      {canExpand && (
+        <button
+          type="button"
+          className={styles.more}
+          // aria-expanded sagt auch Vorleseprogrammen, ob die Liste aufgeklappt ist.
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded
+            ? 'Weniger anzeigen'
+            : `Weitere Rezepte (${visible.length - PREVIEW_COUNT})`}
+        </button>
       )}
     </section>
   )

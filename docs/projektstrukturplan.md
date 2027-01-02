@@ -80,7 +80,7 @@ flowchart LR
 | 3.4 | Betrieb auf Render und Neon mit HTTPS | N-07 | 1 |
 | **4** | **Rezepte** | | |
 | 4.1 | Fachdaten in der Datenbank | F-29, N-13 | 2 |
-| 4.2 | Rezeptliste mit Suche und Filter | F-01, F-02, F-03 | 2 |
+| 4.2 | Rezeptliste mit Suche und Filter | F-01, F-02, F-03, F-34 | 2 |
 | 4.3 | Rezeptdetail | F-04 | 2 |
 | 4.4 | Rezepte anlegen, bearbeiten, prüfen und löschen | F-05 bis F-09 | 2 |
 | **5** | **Ansatz** | | |

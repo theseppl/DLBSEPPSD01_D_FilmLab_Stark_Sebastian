@@ -1,0 +1,4 @@
+/* composes übernimmt die Kopfzeile der Rezeptliste, damit beide gleich aussehen. */
+.header {
+  composes: header from './Recipes.module.css';
+}

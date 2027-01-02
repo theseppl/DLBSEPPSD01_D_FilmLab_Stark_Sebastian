@@ -27,6 +27,14 @@ const pushRecipe: RecipeSummary = {
   origin: 'manufacturer',
 }
 
+const manufacturerRecipe: RecipeSummary = {
+  ...ownRecipe,
+  id: 3,
+  developer: 'Adonal 1+50',
+  timeSeconds: 840,
+  origin: 'manufacturer',
+}
+
 // Ersetzt fetch durch eine Attrappe, die die gegebenen Rezepte liefert.
 function serveRecipes(recipes: RecipeSummary[]) {
   vi.stubGlobal(
@@ -135,6 +143,30 @@ describe('Recipes', () => {
     // Mit "Alle" erscheinen wieder beide Rezepte.
     fireEvent.click(screen.getByRole('button', { name: 'Alle' }))
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('zeigt zunächst zwei Rezepte und klappt die ganze Liste auf und zu', async () => {
+    serveRecipes([ownRecipe, manufacturerRecipe, pushRecipe])
+    renderRecipes()
+    await findCard('Kodak TRI-X 400 Adonal 1+25')
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Weitere Rezepte (1)' }))
+    expect(screen.getAllByRole('listitem')).toHaveLength(3)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Weniger anzeigen' }))
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('zeigt beim Suchen alle Treffer ohne Knopf zum Aufklappen', async () => {
+    serveRecipes([ownRecipe, manufacturerRecipe, pushRecipe])
+    renderRecipes()
+    await findCard('Kodak TRI-X 400 Adonal 1+25')
+
+    fireEvent.change(screen.getByLabelText('Suche'), { target: { value: 'tri-x' } })
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(3)
+    expect(screen.queryByRole('button', { name: /Weitere Rezepte/ })).not.toBeInTheDocument()
   })
 
   it('zeigt einen Hinweis, wenn die Suche nichts findet', async () => {
