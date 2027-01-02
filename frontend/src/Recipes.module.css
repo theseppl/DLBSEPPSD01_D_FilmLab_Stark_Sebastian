@@ -119,6 +119,23 @@
   background: #dff3e3;
 }
 
+/* Knopf zum Aufklappen der Liste, gestrichelt wie im Wireframe. */
+.more {
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 1rem;
+  font: inherit;
+  color: #555555;
+  background: transparent;
+  border: 2px dashed #bbbbbb;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.more:hover {
+  border-color: #2f5d50;
+}
+
 /* Rot bei Fehler. */
 .error {
   padding: 0.75rem 1rem;

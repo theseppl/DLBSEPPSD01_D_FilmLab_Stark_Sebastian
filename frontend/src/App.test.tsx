@@ -82,4 +82,29 @@ describe('App', () => {
     expect(search).toBeVisible()
     expect(search).toHaveValue('adonal')
   })
+
+  it('wechselt über die Fußleiste zu den Protokollen und zurück', async () => {
+    renderApp()
+    const search = await screen.findByLabelText('Suche')
+    fireEvent.change(search, { target: { value: 'adonal' } })
+
+    fireEvent.click(screen.getByRole('link', { name: 'Protokoll' }))
+
+    expect(screen.getByRole('heading', { name: 'Protokolle' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Protokoll' })).toHaveAttribute('aria-current', 'page')
+    expect(search).not.toBeVisible()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Rezepte' }))
+
+    expect(search).toBeVisible()
+    expect(search).toHaveValue('adonal')
+  })
+
+  it('zeigt im Rezept keine Fußleiste', async () => {
+    renderApp()
+
+    fireEvent.click(await screen.findByRole('link', { name: 'Kodak TRI-X 400 Adonal 1+25' }))
+
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+  })
 })

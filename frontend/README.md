@@ -17,8 +17,10 @@ Single Page Application mit React, TypeScript und Vite. Die Oberfläche läuft i
 | Pfad | Inhalt |
 |---|---|
 | src/main.tsx | Startpunkt, hängt die Anwendung in index.html ein |
-| src/App.tsx | Wechselt zwischen Rezeptliste und Detailansicht |
-| src/Recipes.tsx | Liste der Rezepte mit Film, Entwickler, Temperatur, Zeit und Herkunft, dazu Suchfeld und Filterknöpfe |
+| src/App.tsx | Wechselt zwischen Rezeptliste, Detailansicht und Protokollen |
+| src/BottomNav.tsx | Fußleiste mit den Bereichen Rezepte und Protokoll |
+| src/ProtocolView.tsx | Platzhalter für die Protokolle |
+| src/Recipes.tsx | Liste der Rezepte mit Film, Entwickler, Temperatur, Zeit und Herkunft, dazu Suchfeld, Filterknöpfe und Knopf zum Aufklappen der ganzen Liste |
 | src/RecipeDetailView.tsx | Detailansicht eines Rezepts nach Wireframe 2 |
 | src/formatTime.ts | Schreibweise der Zeiten in Minuten und Sekunden |
 | src/filterRecipes.ts | Regeln für Suche und Filter als eigene Funktion, mit Unit-Tests in filterRecipes.test.ts |
@@ -28,7 +30,7 @@ Single Page Application mit React, TypeScript und Vite. Die Oberfläche läuft i
 
 ## Navigation
 
-Die Oberfläche nutzt React Router mit dem HashRouter. Die Ansicht steht hinter dem Zeichen # in der Adresse, ein Rezept zum Beispiel unter `/#/rezepte/5`. Damit funktionieren die Zurück-Taste und das Neuladen der Seite, ohne dass der Server die Adressen kennen muss. Die Liste wird beim Öffnen eines Rezepts nur ausgeblendet. Suchtext, Filter und Scrollposition bleiben so erhalten.
+Die Oberfläche nutzt React Router mit dem HashRouter. Die Ansicht steht hinter dem Zeichen # in der Adresse, ein Rezept zum Beispiel unter `/#/rezepte/5`. Damit funktionieren die Zurück-Taste und das Neuladen der Seite, ohne dass der Server die Adressen kennen muss. Die Liste wird beim Öffnen eines Rezepts oder der Protokolle nur ausgeblendet. Suchtext, Filter und Scrollposition bleiben so erhalten.
 
 ## Anbindung an das Backend
 
