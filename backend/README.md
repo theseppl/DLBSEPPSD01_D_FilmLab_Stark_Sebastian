@@ -1,6 +1,6 @@
 # FilmLab Backend
 
-REST-Schnittstelle der Anwendung, gebaut mit Spring Boot 4 und Java 21. Das Backend enthält die Fachlogik und liefert später auch die gebaute Oberfläche des Frontends aus. Der aktuelle Stand bietet einen Statusendpunkt, eine angebundene Datenbank mit Flyway und eine erste Schnittstelle zum Speichern und Laden von Rezepten. Weitere fachliche Schnittstellen folgen mit den nächsten Tickets.
+REST-Schnittstelle der Anwendung, gebaut mit Spring Boot 4 und Java 21. Das Backend enthält die Fachlogik und liefert später auch die gebaute Oberfläche des Frontends aus. Der aktuelle Stand bietet einen Statusendpunkt, eine angebundene Datenbank mit Flyway, die Stammdaten aus der Fachdatenmappe und eine erste Schnittstelle zum Speichern und Laden von Rezepten. Weitere fachliche Schnittstellen folgen mit den nächsten Tickets.
 
 ## Befehle
 
@@ -36,7 +36,21 @@ Die Verbindung kommt aus Umgebungsvariablen. Ohne gesetzte Variablen gilt die lo
 
 Der Aufbau der Datenbank steht in SQL-Dateien unter `src/main/resources/db/migration`. Flyway führt sie beim Start in der Reihenfolge ihrer Versionsnummer aus und merkt sich das in der Tabelle `flyway_schema_history`. Eine ausgeführte Datei wird nie geändert, Änderungen kommen als neue Datei mit der nächsten Versionsnummer.
 
-Im Code greift die Anwendung mit JPA (Hibernate und Spring Data JPA) auf die Tabellen zu. Jede Tabelle hat eine Entity-Klasse und ein Repository. Hibernate prüft beim Start nur, ob die Entity-Klassen zu den Tabellen passen (`ddl-auto=validate`). Angelegt und geändert werden die Tabellen allein von Flyway.
+Im Code greift die Anwendung mit JPA (Hibernate und Spring Data JPA) auf die Tabellen zu. Tabellen, die die Anwendung liest oder schreibt, haben eine Entity-Klasse und ein Repository. Die Stammdaten bekommen diese Klassen, sobald eine Funktion sie braucht. Hibernate prüft beim Start nur, ob die Entity-Klassen zu den Tabellen passen (`ddl-auto=validate`). Angelegt und geändert werden die Tabellen allein von Flyway.
+
+### Stammdaten
+
+Die Migration V2 legt die Tabellen an, V3 füllt sie mit den Werten aus den Datenblättern und der eigenen Praxis (Stand 10.12.2026). Jede Zeile außer in `source` verweist auf ihre Quelle und nennt in `status` die Herkunft des Werts, zum Beispiel Herstellerangabe oder Annahme.
+
+| Tabelle | Inhalt | Zeilen |
+|---|---|---|
+| source | Quellen der Werte | 8 |
+| film | Filme | 22 |
+| chemical | Entwickler, Fixierer, Netzmittel und weitere Chemie | 14 |
+| dilution | Verdünnungen je Chemikalie | 14 |
+| agitation_scheme | Kippschemata | 4 |
+| process_step | Schritte vom Entwickeln bis zum Trocknen | 12 |
+| domain_rule | Fachregeln mit Grenzwerten | 16 |
 
 ## Schnittstelle
 
@@ -69,11 +83,12 @@ curl http://localhost:8080/api/recipes
 
 ## Tests
 
-Die Tests nutzen JUnit 5 und Spring Boot Test. Tests mit Datenbank laufen im Profil test gegen die Datenbank filmlab_test, die lokal vorhanden sein muss.
+Die Tests nutzen JUnit und Spring Boot Test. Tests mit Datenbank laufen im Profil test gegen die Datenbank filmlab_test, die lokal vorhanden sein muss.
 
 - HealthControllerTest prüft den Endpunkt mit einer simulierten Anfrage im Speicher. Dabei läuft kein echter Server.
 - FilmlabBackendApplicationTests prüft, dass die Anwendung startet.
 - FlywayMigrationTest prüft gegen die Testdatenbank, dass Flyway die Migrationen ausgeführt und die Tabelle recipe angelegt hat.
+- ReferenceDataTest prüft, dass alle Stammdaten vorhanden sind und die Datenbank Zeilen mit unbekannter Quelle oder unbekanntem Status ablehnt.
 - RecipeRepositoryTest prüft, dass ein gespeichertes Rezept aus der Datenbank wieder geladen werden kann.
 - RecipeControllerTest ist ein Integrationstest der Rezept-Schnittstelle. Er läuft mit der ganzen Anwendung und der Testdatenbank und prüft das Anlegen, die Liste und die Ablehnung ungültiger Namen.
 
