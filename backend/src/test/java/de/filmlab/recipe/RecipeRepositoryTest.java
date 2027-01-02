@@ -2,54 +2,55 @@ package de.filmlab.recipe;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.transaction.annotation.Transactional;
-
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 
 /**
- * Prüft Speichern und Laden von Rezepten gegen die echte Testdatenbank filmlab_test.
- * Jeder Test läuft in einer Transaktion, die am Ende zurückgerollt wird. So bleiben keine Testdaten zurück.
+ * Prüft das Laden der Rezepte aus der echten Testdatenbank filmlab_test.
+ * Die Klasse hat absichtlich kein Transactional. Lädt die Abfrage Film und Entwickler nicht mit,
+ * schlägt der spätere Zugriff darauf fehl und der Test zeigt den Fehler.
  */
 @SpringBootTest
 @ActiveProfiles("test")
-@Transactional
 class RecipeRepositoryTest {
 
 	@Autowired
 	private RecipeRepository repository;
 
-	// Der EntityManager ist der Zwischenspeicher von JPA. Wir leeren ihn im Test, damit wirklich aus der Datenbank gelesen wird.
-	@PersistenceContext
-	private EntityManager entityManager;
-
-	// Speichert ein Rezept, liest es neu aus der Datenbank und prüft seine Werte.
 	@Test
-	void savedRecipeCanBeLoadedAgain() {
-		Recipe saved = repository.save(new Recipe("Tri-X in Rodinal 1+50"));
-		entityManager.flush();
-		entityManager.clear();
+	void allRecipesAreLoadedWithFilmAndDeveloper() {
+		List<Recipe> recipes = repository.findAllForList();
 
-		Recipe loaded = repository.findById(saved.getId()).orElseThrow();
-
-		assertThat(saved.getId()).isNotNull();
-		assertThat(loaded.getName()).isEqualTo("Tri-X in Rodinal 1+50");
-		assertThat(loaded.getCreatedAt()).isNotNull();
+		assertThat(recipes).hasSize(64);
+		assertThat(recipes).allSatisfy(recipe -> {
+			assertThat(recipe.getFilm().getName()).isNotBlank();
+			assertThat(recipe.getDilution().getDisplayName()).isNotBlank();
+		});
 	}
 
-	// Jedes gespeicherte Rezept erhöht die Anzahl der Zeilen um eins.
+	// Das eigene Rezept steht oben. Seine 7,00 Minuten ergeben 420 Sekunden.
 	@Test
-	void everySavedRecipeIsCounted() {
-		long before = repository.count();
+	void ownRecipeComesFirst() {
+		Recipe first = repository.findAllForList().get(0);
 
-		repository.save(new Recipe("HP5 in ID-11"));
-		repository.save(new Recipe("Delta 100 in DD-X"));
+		assertThat(first.getCode()).isEqualTo("R-TRIX400-ADONAL-1+25-EIGEN");
+		assertThat(first.isOwn()).isTrue();
+		assertThat(first.getTimeSeconds()).isEqualTo(420);
+	}
 
-		assertThat(repository.count()).isEqualTo(before + 2);
+	// Für dieses Push-Rezept nennt der Hersteller keine Zeit bei 20 °C.
+	@Test
+	void recipeWithoutTimeAt20CelsiusHasNoSeconds() {
+		Recipe recipe = repository.findAllForList().stream()
+				.filter(candidate -> "R-TRIX400-KODAK-TMAX-EI3200".equals(candidate.getCode()))
+				.findFirst()
+				.orElseThrow();
+
+		assertThat(recipe.getTimeSeconds()).isNull();
 	}
 
 }

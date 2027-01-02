@@ -27,7 +27,7 @@ class ReferenceDataTest {
 	// Der Test läuft einmal je Eintrag. Links steht die Tabelle, rechts die erwartete Anzahl an Zeilen.
 	@ParameterizedTest
 	@CsvSource({ "source, 8", "film, 22", "chemical, 14", "dilution, 14", "agitation_scheme, 4",
-			"process_step, 12", "domain_rule, 16" })
+			"process_step, 12", "domain_rule, 16", "recipe, 64", "time_temperature, 122" })
 	void tableContainsAllRows(String table, int expected) {
 		Integer count = jdbcTemplate.queryForObject("select count(*) from " + table, Integer.class);
 
@@ -42,6 +42,17 @@ class ReferenceDataTest {
 				String.class);
 
 		assertThat(name).isEqualTo("Adonal (Rodinal-Rezeptur)");
+	}
+
+	// Stichprobe. Die Zeitpunkte hängen am richtigen Rezept, hier Tri-X in T-MAX mit fünf Temperaturen.
+	@Test
+	void timePointsBelongToTheirRecipe() {
+		Integer count = jdbcTemplate.queryForObject(
+				"select count(*) from time_temperature t join recipe r on r.id = t.recipe_id"
+						+ " where r.code = 'R-TRIX400-KODAK-TMAX'",
+				Integer.class);
+
+		assertThat(count).isEqualTo(5);
 	}
 
 	// Ein Film mit unbekannter Quelle wird abgelehnt (Fremdschlüssel).

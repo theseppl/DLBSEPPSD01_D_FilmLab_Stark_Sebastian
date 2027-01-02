@@ -50,12 +50,23 @@ describe('App', () => {
         json: async () =>
           url === '/api/health'
             ? { status: 'ok', service: 'filmlab-backend' }
-            : [{ id: 1, name: 'Tri-X in Rodinal 1+50', createdAt: '2026-12-15T20:00:55Z' }],
+            : [
+                {
+                  id: 1,
+                  film: 'Kodak TRI-X 400',
+                  developer: 'Adonal 1+50',
+                  ei: 400,
+                  pushStops: 0,
+                  temperatureC: 20,
+                  timeSeconds: 840,
+                  origin: 'manufacturer',
+                },
+              ],
       })),
     )
 
     render(<App />)
 
-    expect(await screen.findByText('Tri-X in Rodinal 1+50')).toBeInTheDocument()
+    expect(await screen.findByText('Kodak TRI-X 400 Adonal 1+50')).toBeInTheDocument()
   })
 })

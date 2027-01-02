@@ -8,7 +8,7 @@ FilmLab begleitet Nutzerinnen und Nutzer bei der Filmentwicklung am Entwicklungs
 
 ## Status
 
-Das Projekt befindet sich in Iteration 1 (Gerüst). Backend und Frontend laufen lokal, die Startseite fragt den Health-Endpunkt des Backends ab, und das Datenbankschema wird mit Flyway verwaltet. Rezepte lassen sich über die Oberfläche anlegen und werden in der Datenbank gespeichert, sodass die Daten auf dem Server liegen und unabhängig vom Gerät dieselben sind. Ein Dockerfile baut Oberfläche und Backend zu einem Image. Eine Pipeline mit GitHub Actions prüft Frontend und Backend bei jedem Pull Request. Die Anwendung läuft bei Render mit der Datenbank bei Neon und ist über HTTPS erreichbar. Dieser Abschnitt wird mit jeder Iteration aktualisiert.
+Das Projekt befindet sich in Iteration 2 (Rezepte). Backend und Frontend laufen lokal, die Startseite fragt den Health-Endpunkt des Backends ab, und das Datenbankschema wird mit Flyway verwaltet. Filme, Chemikalien, Rezepte und Entwicklungszeiten aus den Datenblättern liegen mit Quelle und Status in der Datenbank. Die Oberfläche zeigt die Rezepte als Liste mit Film, Entwickler, Temperatur, Zeit und Herkunft. Suche, Filter, Detailansicht und das Anlegen eigener Rezepte folgen. Ein Dockerfile baut Oberfläche und Backend zu einem Image. Eine Pipeline mit GitHub Actions prüft Frontend und Backend bei jedem Pull Request. Die Anwendung läuft bei Render mit der Datenbank bei Neon und ist über HTTPS erreichbar. Dieser Abschnitt wird mit jeder Iteration aktualisiert.
 
 ## Technik
 
@@ -17,7 +17,7 @@ Das Projekt befindet sich in Iteration 1 (Gerüst). Backend und Frontend laufen 
 | Frontend | React, TypeScript, Vite, CSS Modules |
 | Backend | Spring Boot 4 mit Java 21, REST-Schnittstelle |
 | Datenbank | PostgreSQL (Neon), JPA, Flyway-Migrationen |
-| Tests | JUnit 5, Spring Boot Test, Vitest, React Testing Library, ein End-to-End-Test mit Playwright |
+| Tests | JUnit, Spring Boot Test, Vitest, React Testing Library, geplant ein End-to-End-Test mit Playwright |
 | Build und Pipeline | Maven, Docker, GitHub Actions |
 | Betrieb | Render (Web Service mit Docker, Region Frankfurt) |
 
@@ -57,7 +57,7 @@ Die Pipeline liegt in `.github/workflows/ci.yml` und läuft mit GitHub Actions b
 
 ## Betrieb
 
-FilmLab läuft auf zwei Diensten. Render betreibt die Anwendung als Web Service, Neon betreibt die Datenbank. Beide liegen in der Region Frankfurt und nutzen den kostenlosen Tarif. Render stellt die Seite über HTTPS bereit. Die öffentliche Adresse steht bewusst nicht in diesem Repository, weil die Anwendung noch keine Anmeldung hat und jeder mit der Adresse Rezepte anlegen könnte.
+FilmLab läuft auf zwei Diensten. Render betreibt die Anwendung als Web Service, Neon betreibt die Datenbank. Beide liegen in der Region Frankfurt und nutzen den kostenlosen Tarif. Render stellt die Seite über HTTPS bereit. Die öffentliche Adresse steht bewusst nicht in diesem Repository, weil die Anwendung keine Anmeldung hat. Sobald sich eigene Rezepte anlegen lassen, könnte sonst jeder mit der Adresse Daten ändern.
 
 | Dienst | Aufgabe | Einstellungen |
 |---|---|---|

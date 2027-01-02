@@ -22,22 +22,22 @@ class FlywayMigrationTest {
 
 	// Flyway trägt jede erfolgreich ausgeführte Migration in die Tabelle flyway_schema_history ein.
 	@Test
-	void migrationV1IsApplied() {
+	void latestMigrationIsApplied() {
 		Integer count = jdbcTemplate.queryForObject(
-				"select count(*) from flyway_schema_history where version = '1' and success", Integer.class);
+				"select count(*) from flyway_schema_history where version = '5' and success", Integer.class);
 
 		assertThat(count).isEqualTo(1);
 	}
 
-	// Die erste Migration legt die Tabelle recipe an.
+	// Die vierte Migration legt die Rezepttabellen an.
 	@Test
-	void recipeTableExists() {
+	void recipeTablesExist() {
 		Integer count = jdbcTemplate.queryForObject(
 				"select count(*) from information_schema.tables"
-						+ " where table_schema = current_schema() and table_name = 'recipe'",
+						+ " where table_schema = current_schema() and table_name in ('recipe', 'time_temperature')",
 				Integer.class);
 
-		assertThat(count).isEqualTo(1);
+		assertThat(count).isEqualTo(2);
 	}
 
 }

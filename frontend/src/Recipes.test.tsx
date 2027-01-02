@@ -1,13 +1,43 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Recipe } from './api/recipes'
+import type { RecipeSummary } from './api/recipes'
 import Recipes from './Recipes'
 
-// Ein Beispielrezept, wie das Backend es liefert.
-const triX: Recipe = {
+// Beispielrezepte, wie das Backend sie liefert.
+const ownRecipe: RecipeSummary = {
   id: 1,
-  name: 'Tri-X in Rodinal 1+50',
-  createdAt: '2026-12-15T20:00:55.795178Z',
+  film: 'Kodak TRI-X 400',
+  developer: 'Adonal 1+25',
+  ei: 400,
+  pushStops: 0,
+  temperatureC: 20,
+  timeSeconds: 420,
+  origin: 'own',
+}
+
+const pushRecipe: RecipeSummary = {
+  id: 2,
+  film: 'Kodak TRI-X 400',
+  developer: 'D-76',
+  ei: 1600,
+  pushStops: 2,
+  temperatureC: 20,
+  timeSeconds: 570,
+  origin: 'manufacturer',
+}
+
+// Ersetzt fetch durch eine Attrappe, die die gegebenen Rezepte liefert.
+function serveRecipes(recipes: RecipeSummary[]) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue({ ok: true, json: async () => recipes }),
+  )
+}
+
+// Wartet auf die Karte mit der gegebenen Überschrift und gibt Abfragen zurück, die nur in ihr suchen.
+async function findCard(title: string) {
+  const heading = await screen.findByRole('heading', { name: title })
+  return within(heading.closest('li')!)
 }
 
 describe('Recipes', () => {
@@ -16,22 +46,47 @@ describe('Recipes', () => {
     vi.unstubAllGlobals()
   })
 
-  it('zeigt die Rezepte vom Server an', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({ ok: true, json: async () => [triX] }),
-    )
+  it('zeigt Film, Entwickler, Temperatur und Zeit an', async () => {
+    serveRecipes([ownRecipe])
 
     render(<Recipes />)
 
-    expect(await screen.findByText('Tri-X in Rodinal 1+50')).toBeInTheDocument()
+    const card = await findCard('Kodak TRI-X 400 Adonal 1+25')
+    expect(card.getByText('20 °C')).toBeInTheDocument()
+    expect(card.getByText('7:00 min')).toBeInTheDocument()
+  })
+
+  it('kennzeichnet die Herkunft jedes Rezepts', async () => {
+    serveRecipes([ownRecipe, pushRecipe])
+
+    render(<Recipes />)
+
+    const own = await findCard('Kodak TRI-X 400 Adonal 1+25')
+    const manufacturer = await findCard('Kodak TRI-X 400 D-76, EI 1600')
+    expect(own.getByText('Eigene')).toBeInTheDocument()
+    expect(manufacturer.getByText('Hersteller')).toBeInTheDocument()
+  })
+
+  it('nennt bei Push-Rezepten den Belichtungsindex', async () => {
+    serveRecipes([pushRecipe])
+
+    render(<Recipes />)
+
+    const card = await findCard('Kodak TRI-X 400 D-76, EI 1600')
+    expect(card.getByText('9:30 min')).toBeInTheDocument()
+  })
+
+  it('zeigt einen Hinweis, wenn die Quelle keine Zeit nennt', async () => {
+    serveRecipes([{ ...pushRecipe, timeSeconds: null }])
+
+    render(<Recipes />)
+
+    const card = await findCard('Kodak TRI-X 400 D-76, EI 1600')
+    expect(card.getByText('keine Zeit angegeben')).toBeInTheDocument()
   })
 
   it('zeigt einen Hinweis, wenn es noch keine Rezepte gibt', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({ ok: true, json: async () => [] }),
-    )
+    serveRecipes([])
 
     render(<Recipes />)
 
@@ -45,73 +100,6 @@ describe('Recipes', () => {
 
     expect(
       await screen.findByText('Rezepte konnten nicht geladen werden'),
-    ).toBeInTheDocument()
-  })
-
-  it('sperrt den Speichern-Knopf, solange kein Name eingegeben ist', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({ ok: true, json: async () => [] }),
-    )
-
-    render(<Recipes />)
-
-    expect(screen.getByRole('button', { name: 'Rezept speichern' })).toBeDisabled()
-    // Wartet, bis die Liste geladen ist, damit der Test sauber endet.
-    await screen.findByText('Noch keine Rezepte vorhanden')
-  })
-
-  it('speichert ein neues Rezept und zeigt es danach in der Liste', async () => {
-    // Die Attrappe verhält sich wie der Server. POST legt ein Rezept an und GET liefert alle angelegten.
-    const stored: Recipe[] = []
-    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
-      if (init?.method === 'POST') {
-        const { name } = JSON.parse(String(init.body)) as { name: string }
-        const created: Recipe = { id: 2, name, createdAt: '2026-12-15T20:30:00Z' }
-        stored.push(created)
-        return { ok: true, status: 201, json: async () => created }
-      }
-      return { ok: true, status: 200, json: async () => [...stored] }
-    })
-    vi.stubGlobal('fetch', fetchMock)
-
-    render(<Recipes />)
-
-    // Name eintragen und das Formular absenden.
-    fireEvent.change(screen.getByLabelText('Name des Rezepts'), {
-      target: { value: 'HP5 in ID-11' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Rezept speichern' }))
-
-    expect(await screen.findByText('HP5 in ID-11')).toBeInTheDocument()
-    // Das Frontend muss den Namen als JSON per POST an die richtige Adresse schicken.
-    expect(fetchMock).toHaveBeenCalledWith(
-      '/api/recipes',
-      expect.objectContaining({
-        method: 'POST',
-        body: JSON.stringify({ name: 'HP5 in ID-11' }),
-      }),
-    )
-  })
-
-  it('zeigt eine Fehlermeldung, wenn das Speichern fehlschlägt', async () => {
-    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
-      if (init?.method === 'POST') {
-        return { ok: false, status: 400 }
-      }
-      return { ok: true, status: 200, json: async () => [] }
-    })
-    vi.stubGlobal('fetch', fetchMock)
-
-    render(<Recipes />)
-
-    fireEvent.change(screen.getByLabelText('Name des Rezepts'), {
-      target: { value: 'HP5 in ID-11' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Rezept speichern' }))
-
-    expect(
-      await screen.findByText('Das Rezept konnte nicht gespeichert werden.'),
     ).toBeInTheDocument()
   })
 })

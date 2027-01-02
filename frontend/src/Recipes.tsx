@@ -1,85 +1,40 @@
-import { useEffect, useState, type SyntheticEvent } from 'react'
-import { createRecipe, fetchRecipes, type Recipe } from './api/recipes'
+import { useEffect, useState } from 'react'
+import { fetchRecipes, type RecipeSummary } from './api/recipes'
 import styles from './Recipes.module.css'
 
 // Die Liste hat drei Zustände. Erst wird geladen, dann kommen die Rezepte oder ein Fehler.
 type ListState =
   | { kind: 'loading' }
-  | { kind: 'ok'; recipes: Recipe[] }
+  | { kind: 'ok'; recipes: RecipeSummary[] }
   | { kind: 'error' }
 
-// Höchstlänge des Namens, wie im Backend.
-const MAX_NAME_LENGTH = 200
+// Macht aus Sekunden die übliche Schreibweise, zum Beispiel 405 zu "6:45 min".
+function formatTime(seconds: number): string {
+  const minutes = Math.floor(seconds / 60)
+  const rest = String(seconds % 60).padStart(2, '0')
+  return `${minutes}:${rest} min`
+}
 
-// Macht aus dem Zeitpunkt des Servers (UTC) ein Datum in der Ortszeit des Browsers.
-function formatDate(value: string): string {
-  return new Date(value).toLocaleString('de-DE', {
-    dateStyle: 'short',
-    timeStyle: 'short',
-  })
+// Überschrift einer Karte. Bei Push-Rezepten gehört der Belichtungsindex dazu,
+// sonst sähen mehrere Karten gleich aus.
+function cardTitle(recipe: RecipeSummary): string {
+  const title = `${recipe.film} ${recipe.developer}`
+  return recipe.pushStops > 0 ? `${title}, EI ${recipe.ei}` : title
 }
 
 function Recipes() {
   const [list, setList] = useState<ListState>({ kind: 'loading' })
-  // Inhalt des Eingabefelds.
-  const [name, setName] = useState('')
-  // Merkt sich, ob gerade gespeichert wird und ob das Speichern fehlgeschlagen ist.
-  const [saving, setSaving] = useState(false)
-  const [saveFailed, setSaveFailed] = useState(false)
-
-  // Holt die Liste vom Server und merkt sich das Ergebnis.
-  function loadRecipes() {
-    return fetchRecipes()
-      .then((recipes) => setList({ kind: 'ok', recipes }))
-      .catch(() => setList({ kind: 'error' }))
-  }
 
   // Beim ersten Anzeigen der Seite wird die Liste geladen.
   useEffect(() => {
-    loadRecipes()
+    fetchRecipes()
+      .then((recipes) => setList({ kind: 'ok', recipes }))
+      .catch(() => setList({ kind: 'error' }))
   }, [])
-
-  // Speichert das Rezept auf dem Server und holt danach die Liste neu.
-  async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
-    // Ohne preventDefault würde der Browser die Seite beim Absenden neu laden.
-    event.preventDefault()
-    setSaving(true)
-    setSaveFailed(false)
-    try {
-      await createRecipe(name.trim())
-      setName('')
-      await loadRecipes()
-    } catch {
-      setSaveFailed(true)
-    } finally {
-      setSaving(false)
-    }
-  }
 
   return (
     <section aria-label="Rezepte" className={styles.recipes}>
       <h2>Rezepte</h2>
-
-      <form onSubmit={handleSubmit} className={styles.form}>
-        <label htmlFor="recipe-name">Name des Rezepts</label>
-        <input
-          id="recipe-name"
-          type="text"
-          value={name}
-          maxLength={MAX_NAME_LENGTH}
-          onChange={(event) => setName(event.target.value)}
-        />
-        {/* Der Knopf ist gesperrt, solange nichts eingegeben ist oder gespeichert wird. */}
-        <button type="submit" disabled={saving || name.trim() === ''}>
-          Rezept speichern
-        </button>
-      </form>
-
-      {saveFailed && (
-        <p className={styles.error} role="alert">
-          Das Rezept konnte nicht gespeichert werden.
-        </p>
-      )}
 
       {list.kind === 'loading' && <p>Rezepte werden geladen</p>}
       {list.kind === 'error' && (
@@ -90,12 +45,27 @@ function Recipes() {
       )}
       {list.kind === 'ok' && list.recipes.length > 0 && (
         <ul className={styles.list}>
+          {/* Der key hilft React, die Einträge beim Neuzeichnen wiederzuerkennen. */}
           {list.recipes.map((recipe) => (
-            <li key={recipe.id}>
-              <span>{recipe.name}</span>
-              <time className={styles.date} dateTime={recipe.createdAt}>
-                {formatDate(recipe.createdAt)}
-              </time>
+            <li key={recipe.id} className={styles.card}>
+              <h3 className={styles.title}>{cardTitle(recipe)}</h3>
+              <p className={styles.values}>
+                <span>{recipe.temperatureC} °C</span>
+                <span>
+                  {recipe.timeSeconds === null
+                    ? 'keine Zeit angegeben'
+                    : formatTime(recipe.timeSeconds)}
+                </span>
+              </p>
+              <span
+                className={
+                  recipe.origin === 'own'
+                    ? `${styles.origin} ${styles.own}`
+                    : styles.origin
+                }
+              >
+                {recipe.origin === 'own' ? 'Eigene' : 'Hersteller'}
+              </span>
             </li>
           ))}
         </ul>
