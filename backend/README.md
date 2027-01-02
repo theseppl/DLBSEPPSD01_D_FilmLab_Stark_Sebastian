@@ -1,6 +1,6 @@
 # FilmLab Backend
 
-REST-Schnittstelle der Anwendung, gebaut mit Spring Boot 4 und Java 21. Das Backend enthält die Fachlogik und liefert im Betrieb auch die gebaute Oberfläche des Frontends aus. Der aktuelle Stand bietet einen Statusendpunkt, eine angebundene Datenbank mit Flyway, die Stammdaten und Rezepte aus der Fachdatenmappe und Schnittstellen für die Rezeptliste, die Detailansicht und das Anlegen eigener Rezepte. Weitere fachliche Schnittstellen folgen mit den nächsten Tickets.
+REST-Schnittstelle der Anwendung, gebaut mit Spring Boot 4 und Java 21. Das Backend enthält die Fachlogik und liefert im Betrieb auch die gebaute Oberfläche des Frontends aus. Der aktuelle Stand bietet einen Statusendpunkt, eine angebundene Datenbank mit Flyway, die Stammdaten und Rezepte aus der Fachdatenmappe und Schnittstellen für die Rezeptliste, die Detailansicht sowie das Anlegen und Löschen eigener Rezepte. Weitere fachliche Schnittstellen folgen mit den nächsten Tickets.
 
 ## Befehle
 
@@ -63,8 +63,9 @@ Die Migration V2 legt die Tabellen an, V3 füllt sie mit den Werten aus den Date
 | `GET /api/recipes/{id}` | Ein Rezept mit `id`, `origin`, `title`, `film`, `iso`, `developer`, `pushStops`, `ei`, `temperatureC`, `timeSeconds`, `temperatureFactor`, `temperatureFactorAssumed`, `agitation` und `fixer`. Eine unbekannte Nummer ergibt Status 404. |
 | `GET /api/recipes/options` | Auswahllisten des Formulars mit `films`, `developers`, `agitationSchemes` und `fixers`, jeder Eintrag mit `id` und `label` |
 | `POST /api/recipes` | Legt ein eigenes Rezept an. Der Körper enthält `filmId`, `developerId`, `dilution`, `time`, `temperatureFactor`, `agitationSchemeId`, `fixerId`, `fixerDilution` und `fixTime` als Text. Antwort 201 mit `id`, bei fehlerhaften Eingaben 400 mit einer Meldung je Feld unter `errors`. |
+| `DELETE /api/recipes/{id}` | Löscht ein eigenes Rezept. Antwort 204, bei einem Herstellerrezept 403 und bei unbekannter Nummer 404. |
 
-Der Health-Endpunkt zeigt, dass die Anwendung läuft. Render nutzt ihn als Health Check. In der Rezeptliste stehen die eigenen Rezepte oben, das neueste zuerst. Danach folgen Filme aus dem eigenen Bestand, der Rest ist nach Film, Push und Entwickler sortiert. Steht an einem Rezept kein Fixierer, liefert die Detailansicht den Fixierschritt aus dem eigenen Standardablauf. Bearbeiten und Löschen folgen mit eigenen Tickets. Beim Anlegen gelten diese Regeln. Film, Entwickler, Verdünnung, Grundzeit, Kippschema, Fixierer, dessen Verdünnung und die Fixierzeit sind Pflicht. Verhältnisse werden als `1+25` geschrieben, Zeiten als `7:00`. Der Temperaturfaktor k ist freiwillig, liegt zwischen 1 und 5 und gilt als Annahme. Quelle ist immer die eigene Praxis.
+Der Health-Endpunkt zeigt, dass die Anwendung läuft. Render nutzt ihn als Health Check. In der Rezeptliste stehen die eigenen Rezepte oben, das neueste zuerst. Danach folgen Filme aus dem eigenen Bestand, der Rest ist nach Film, Push und Entwickler sortiert. Steht an einem Rezept kein Fixierer, liefert die Detailansicht den Fixierschritt aus dem eigenen Standardablauf. Das Bearbeiten folgt mit einem eigenen Ticket. Beim Anlegen gelten diese Regeln. Film, Entwickler, Verdünnung, Grundzeit, Kippschema, Fixierer, dessen Verdünnung und die Fixierzeit sind Pflicht. Verhältnisse werden als `1+25` geschrieben, Zeiten als `7:00`. Der Temperaturfaktor k ist freiwillig, liegt zwischen 1 und 5 und gilt als Annahme. Quelle ist immer die eigene Praxis.
 
 Ausprobieren lässt sich die Schnittstelle bei laufendem Backend im Terminal.
 
@@ -99,6 +100,7 @@ Die Tests nutzen JUnit und Spring Boot Test. Tests mit Datenbank laufen im Profi
 - RecipeControllerTest ist ein Integrationstest der Rezept-Schnittstelle. Er läuft mit der ganzen Anwendung und der Testdatenbank und prüft die Anzahl der Einträge, die Werte der Liste und der Detailansicht und die Antwort bei unbekannter Nummer.
 - RecipeInputCheckTest ist ein Unit-Test der Eingabeprüfung ohne Spring und Datenbank.
 - RecipeFormTest ist ein Integrationstest zum Anlegen. Er prüft die Auswahllisten, das gespeicherte Rezept, die Wiederverwendung und Neuanlage von Verdünnungen und die Ablehnung fehlerhafter Eingaben.
+- RecipeDeleteTest ist ein Integrationstest zum Löschen. Eigene Rezepte verschwinden, Herstellerrezepte bleiben erhalten.
 - RecipeServiceTest prüft, dass die Detailansicht die Werte aus dem Wireframe liefert, ein geschätzter Faktor k gekennzeichnet ist, der richtige Fixierer erscheint und jedes Rezept ein Kippschema hat.
 
 Tests, die Daten schreiben, laufen in einer Transaktion, die am Ende zurückgerollt wird. In der Testdatenbank bleiben deshalb keine Daten zurück.

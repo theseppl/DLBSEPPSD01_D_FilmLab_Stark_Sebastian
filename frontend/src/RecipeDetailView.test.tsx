@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { RecipeDetail } from './api/recipes'
@@ -35,13 +35,17 @@ function serve(status: number, body?: RecipeDetail) {
 
 // Zeigt die Ansicht so an, als stünde /rezepte/2 in der Adresszeile.
 function renderDetail() {
+  const onDeleted = vi.fn()
   render(
     <MemoryRouter initialEntries={['/rezepte/2']}>
       <Routes>
-        <Route path="/rezepte/:id" element={<RecipeDetailView />} />
+        <Route path="/rezepte/:id" element={<RecipeDetailView onDeleted={onDeleted} />} />
+        {/* Steht für die Liste, zu der die Ansicht nach dem Löschen zurückkehrt. */}
+        <Route path="/" element={<p>Zur Liste gewechselt</p>} />
       </Routes>
     </MemoryRouter>,
   )
+  return onDeleted
 }
 
 // Wartet auf die Zeile mit der gegebenen Bezeichnung und sucht nur darin.
@@ -135,5 +139,52 @@ describe('RecipeDetailView', () => {
     renderDetail()
 
     expect(await screen.findByText('Rezept konnte nicht geladen werden')).toBeInTheDocument()
+  })
+
+  it('bietet das Löschen nur bei eigenen Rezepten an', async () => {
+    serve(200, { ...recipe, origin: 'manufacturer' })
+
+    renderDetail()
+
+    await screen.findByText('Film')
+    expect(screen.queryByRole('button', { name: 'Rezept löschen' })).not.toBeInTheDocument()
+  })
+
+  it('löscht erst nach der Sicherheitsfrage', async () => {
+    const fetchMock = serve(200, recipe)
+    const onDeleted = renderDetail()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Rezept löschen' }))
+    // Nach dem ersten Knopf ist noch nichts gelöscht.
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ja, löschen' }))
+
+    expect(await screen.findByText('Zur Liste gewechselt')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/recipes/2', { method: 'DELETE' })
+    expect(onDeleted).toHaveBeenCalledOnce()
+  })
+
+  it('behält das Rezept bei Abbrechen', async () => {
+    const fetchMock = serve(200, recipe)
+    renderDetail()
+    fireEvent.click(await screen.findByRole('button', { name: 'Rezept löschen' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }))
+
+    expect(screen.getByRole('button', { name: 'Rezept löschen' })).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('meldet, wenn das Löschen scheitert', async () => {
+    const fetchMock = serve(200, recipe)
+    const onDeleted = renderDetail()
+    fireEvent.click(await screen.findByRole('button', { name: 'Rezept löschen' }))
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 500 })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ja, löschen' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Rezept konnte nicht gelöscht werden')
+    expect(onDeleted).not.toHaveBeenCalled()
   })
 })

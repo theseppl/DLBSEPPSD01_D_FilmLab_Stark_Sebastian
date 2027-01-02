@@ -8,7 +8,7 @@ FilmLab begleitet Nutzerinnen und Nutzer bei der Filmentwicklung am Entwicklungs
 
 ## Status
 
-Das Projekt befindet sich in Iteration 2 (Rezepte). Backend und Frontend laufen lokal, und das Datenbankschema wird mit Flyway verwaltet. Filme, Chemikalien, Rezepte und Entwicklungszeiten aus den Datenblättern liegen mit Quelle und Status in der Datenbank. Die Oberfläche zeigt die Rezepte als Liste mit Film, Entwickler, Temperatur, Zeit und Herkunft. Die Liste lässt sich nach Film oder Entwickler durchsuchen und nach Herkunft filtern. Die Startansicht zeigt zwei Rezepte, die übrigen lassen sich aufklappen. Eine Fußleiste führt zu den Rezepten und zu den Protokollen, deren Speicherung später folgt. Ein Antippen öffnet die Detailansicht mit Grundzeit, Kippschema und Fixierer. Geschätzte Werte sind dort als Annahme gekennzeichnet. Eigene Rezepte lassen sich über ein Formular anlegen, das Backend prüft die Eingaben. Bearbeiten und Löschen folgen. Ein Dockerfile baut Oberfläche und Backend zu einem Image. Eine Pipeline mit GitHub Actions prüft Frontend und Backend bei jedem Pull Request. Die Anwendung läuft bei Render mit der Datenbank bei Neon und ist über HTTPS erreichbar. Dieser Abschnitt wird mit jeder Iteration aktualisiert.
+Das Projekt befindet sich in Iteration 2 (Rezepte). Backend und Frontend laufen lokal, und das Datenbankschema wird mit Flyway verwaltet. Filme, Chemikalien, Rezepte und Entwicklungszeiten aus den Datenblättern liegen mit Quelle und Status in der Datenbank. Die Oberfläche zeigt die Rezepte als Liste mit Film, Entwickler, Temperatur, Zeit und Herkunft. Die Liste lässt sich nach Film oder Entwickler durchsuchen und nach Herkunft filtern. Die Startansicht zeigt zwei Rezepte, die übrigen lassen sich aufklappen. Eine Fußleiste führt zu den Rezepten und zu den Protokollen, deren Speicherung später folgt. Ein Antippen öffnet die Detailansicht mit Grundzeit, Kippschema und Fixierer. Geschätzte Werte sind dort als Annahme gekennzeichnet. Eigene Rezepte lassen sich über ein Formular anlegen, das Backend prüft die Eingaben. Nach einer Sicherheitsfrage lassen sie sich wieder löschen. Das Bearbeiten folgt. Ein Dockerfile baut Oberfläche und Backend zu einem Image. Eine Pipeline mit GitHub Actions prüft Frontend und Backend bei jedem Pull Request. Die Anwendung läuft bei Render mit der Datenbank bei Neon und ist über HTTPS erreichbar. Dieser Abschnitt wird mit jeder Iteration aktualisiert.
 
 ## Technik
 
@@ -57,7 +57,7 @@ Die Pipeline liegt in `.github/workflows/ci.yml` und läuft mit GitHub Actions b
 
 ## Betrieb
 
-FilmLab läuft auf zwei Diensten. Render betreibt die Anwendung als Web Service, Neon betreibt die Datenbank. Beide liegen in der Region Frankfurt und nutzen den kostenlosen Tarif. Render stellt die Seite über HTTPS bereit. Die öffentliche Adresse steht bewusst nicht in diesem Repository, weil die Anwendung keine Anmeldung hat. Wer die Adresse kennt, könnte Rezepte anlegen.
+FilmLab läuft auf zwei Diensten. Render betreibt die Anwendung als Web Service, Neon betreibt die Datenbank. Beide liegen in der Region Frankfurt und nutzen den kostenlosen Tarif. Render stellt die Seite über HTTPS bereit. Die öffentliche Adresse steht bewusst nicht in diesem Repository, weil die Anwendung keine Anmeldung hat. Wer die Adresse kennt, könnte Rezepte anlegen und löschen.
 
 | Dienst | Aufgabe | Einstellungen |
 |---|---|---|
